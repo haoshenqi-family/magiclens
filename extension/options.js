@@ -8,16 +8,39 @@ const $logoutBtn = document.getElementById('logoutBtn');
 const $auto = document.getElementById('autoTranslate');
 const $result = document.getElementById('testResult');
 
-function renderLoginState(loggedIn) {
-  $loginStatus.textContent = loggedIn ? '已登录（令牌自动续期）' : '未登录';
+function renderLoginState(loggedIn, token = '') {
+  const accountName = loggedIn ? accountNameFromToken(token) : '';
+  $loginStatus.textContent = accountName
+    ? `已登录：${accountName}（令牌自动续期）`
+    : (loggedIn ? '已登录（令牌自动续期）' : '未登录');
   $loginStatus.className = loggedIn ? 'ok' : 'bad';
   $loginBtn.hidden = loggedIn;
   document.getElementById('registerBtn').hidden = loggedIn;
   $logoutBtn.hidden = !loggedIn;
 }
 
+/* R79：moon-well access JWT 载荷含 nickname/username/email（password 等敏感字段
+ * 服务端签发前已移除）。本地 base64url 解码只用于展示，不验签也不当权限依据；
+ * 令牌有效性仍由 /vocabulary/reading/settings 连接测试兜底。
+ * base64 是标准 JWT 载荷解码，失败即回退原文案。 */
+const accountNameFromToken = function accountNameFromToken(token) {
+  try {
+    const parts = String(token || '').split('.');
+    if (parts.length !== 3 || !parts[1]) return '';
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    const json = new TextDecoder().decode(bytes);
+    const payload = JSON.parse(json);
+    const accountName = [payload.nickname, payload.username, payload.email]
+      .find((value) => typeof value === 'string' && value.trim());
+    return accountName ? accountName.trim() : '';
+  } catch {
+    return '';
+  }
+};
+
 function refreshLoginState() {
-  chrome.storage.sync.get(__magicLensDefaults, ({ token }) => renderLoginState(Boolean(token)));  // L5：默认值单点
+  chrome.storage.sync.get(__magicLensDefaults, ({ token }) => renderLoginState(Boolean(token), token));  // L5：默认值单点
 }
 
 chrome.storage.sync.get(__magicLensDefaults, ({ autoTranslate }) => {
@@ -142,7 +165,7 @@ document.getElementById('registerBtn').addEventListener('click', () => {
 
 $logoutBtn.addEventListener('click', () => {
   chrome.runtime.sendMessage({ type: MSG.ML_LOGOUT }, () => {
-    renderLoginState(false);
+    renderLoginState(false, '');
     showResult(false, '已退出登录');
   });
 });
