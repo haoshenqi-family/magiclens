@@ -25,6 +25,13 @@ const LOGIN_PATH = '/auth/oidc/login';
 // （R13 卡死——用户只能刷新页面脱困）。交互调用 20s 足够；详解冷词要整段 LLM 生成，单独放宽。
 const TIMEOUT_MS = 20000;
 const DETAIL_TIMEOUT_MS = 120000;
+// R80：GitHub Release 更新检查。latest 端点偶发限流/超时，10s 足够且不拖住 SW。
+const UPDATE_TIMEOUT_MS = 10000;
+const GITHUB_LATEST_RELEASE_API = 'https://api.github.com/repos/haoshenqi-family/magiclens/releases/latest';
+const GITHUB_RELEASES_PAGE = 'https://github.com/haoshenqi-family/magiclens/releases';
+const UPDATE_CHECK_KEY = 'magiclens.updateCheck';
+const UPDATE_NOTIFICATION_ID = 'magiclens-update-reminder';
+const FORMAL_RELEASE_RE = /^(\d+)\.(\d+)\.(\d+)$/;
 // R61：注册邀请链接不再内置（R60 教训——常量与 Authentik 邀请轮换天然漂移，10-23 轮换
 // 漏同步扩展致死链），唯一真值源 = moon-well 匿名端点 /auth/enrollment-invite
 // （Nacos app.auth.enrollment-invite-url，热重绑；轮换改后端一处即全端生效）。
@@ -175,6 +182,78 @@ async function fetchEnrollmentInvite() {
   const url = payload && payload.success && payload.result ? payload.result.inviteUrl : '';
   if (url) return { ok: true, url };
   return { ok: false, error: (payload && payload.message) || `服务异常（HTTP ${resp.status}）` };
+}
+
+/* ---------- R80：GitHub Release 正式版更新提醒 ----------
+ * Why 只比较纯 X.Y.Z：带 -YYYYMMDDHHmm 的是开发测试版，不会创建 GitHub Release；
+ * 若 latest 是草稿/预发布/异常 tag，宁可本次不提醒，也不把非正式发布当更新。
+ * Why storage.local 记「当天已检查」：本扩展没有自动更新通道，浏览器激活即可补检查，
+ * 但同一天最多出网一次；失败也记录当日，避免断网时每次激活反复打 GitHub。
+ * 通知点击直达 Release 页；popup 会从同一份结果兜底显示，用户没开系统通知也能看见。 */
+function isFormalRelease(version) {
+  return FORMAL_RELEASE_RE.test(String(version || ''));
+}
+
+function compareVersions(left, right) {
+  const a = String(left).split('.').map(Number);
+  const b = String(right).split('.').map(Number);
+  for (let i = 0; i < 3; i += 1) {
+    if (a[i] !== b[i]) return a[i] > b[i] ? 1 : -1;
+  }
+  return 0;
+}
+
+async function fetchLatestRelease() {
+  let resp;
+  try {
+    resp = await fetch(GITHUB_LATEST_RELEASE_API, {
+      headers: { Accept: 'application/vnd.github+json' },
+      signal: AbortSignal.timeout(UPDATE_TIMEOUT_MS),
+    });
+  } catch {
+    return { error: 'GitHub 检查失败，请稍后重试' };
+  }
+  let payload = null;
+  try {
+    payload = await resp.json();
+  } catch { /* 非 JSON 按失败处理 */ }
+  const latest = payload && payload.tag_name ? String(payload.tag_name).replace(/^v/, '') : '';
+  if (!resp.ok || !isFormalRelease(latest)) {
+    return { error: '未找到正式版 Release' };
+  }
+  return { latest, releaseUrl: (payload && payload.html_url) || GITHUB_RELEASES_PAGE };
+}
+
+async function checkGitHubReleaseUpdate(manual = false) {
+  const today = new Date().toISOString().slice(0, 10);
+  const saved = await chrome.storage.local.get(UPDATE_CHECK_KEY);
+  const last = saved && saved[UPDATE_CHECK_KEY];
+  if (last && last.day === today) {
+    return { ok: true, result: last.result || null };
+  }
+
+  const fetched = await fetchLatestRelease();
+  const result = fetched.latest
+    ? { latest: fetched.latest, releaseUrl: fetched.releaseUrl }
+    : null;
+  await chrome.storage.local.set({ [UPDATE_CHECK_KEY]: { day: today, result } });
+  if (fetched.error) return manual ? { ok: false, error: fetched.error } : { ok: true };
+
+  const manifest = chrome.runtime.getManifest();
+  const current = String(manifest.version_name || manifest.version).split('-')[0];
+  if (compareVersions(fetched.latest, current) !== 1) return { ok: true, result: null };
+
+  const update = { ...result, current };
+  await chrome.storage.local.set({ [UPDATE_CHECK_KEY]: { day: today, result: update } });
+  chrome.notifications.create(UPDATE_NOTIFICATION_ID, {
+    type: 'basic',
+    iconUrl: chrome.runtime.getURL('icons/icon128.png'),
+    title: 'MagicLens 有新正式版',
+    message: `最新正式版 v${update.latest} 已发布，点击前往下载。`,
+    priority: 1,
+    requireInteraction: true,
+  }).catch(() => { /* 系统通知不可用时 popup 兜底仍会展示 */ });
+  return { ok: true, result: update };
 }
 
 /* ---------- R53 语音输入：offscreen 录音文档生命周期 ----------
@@ -777,6 +856,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         // 词典代理），字节回传后 content 用 Web Audio 解码；四级全空由 content 落机器合成
         sendResponse(await speakWord(msg.word));
         break;
+      case MSG.ML_UPDATE_CHECK:
+        sendResponse(await checkGitHubReleaseUpdate(true));
+        break;
       default:
         // R63：把不认识的类型本身带回去——版本漂移（旧 SW 跑着旧消息表、新 content script
         // 发新类型）时在 console 一眼能定位；错误串前缀保持不变，content 侧按前缀翻话术
@@ -817,11 +899,21 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   }, () => void chrome.runtime.lastError);
 });
 
+chrome.notifications.onClicked.addListener((notificationId) => {
+  if (notificationId !== UPDATE_NOTIFICATION_ID) return;
+  chrome.notifications.clear(UPDATE_NOTIFICATION_ID).catch(() => { /* 已清则忽略 */ });
+  chrome.tabs.create({ url: GITHUB_RELEASES_PAGE });
+});
+
 chrome.runtime.onInstalled.addListener((details) => {
   ensureReadMenus();
+  void checkGitHubReleaseUpdate();
   if (details.reason === 'install') chrome.runtime.openOptionsPage();
 });
-chrome.runtime.onStartup.addListener(ensureReadMenus);
+chrome.runtime.onStartup.addListener(() => {
+  ensureReadMenus();
+  void checkGitHubReleaseUpdate();
+});
 
 // Alt+U 快捷开关生词高亮（manifest commands）：优先转发给当前标签页的 highlight.js；
 // 页面无 content script 时（chrome:// 内置页、扩展重载前的旧标签）由 background

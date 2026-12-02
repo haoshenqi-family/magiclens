@@ -63,6 +63,8 @@
     ML_MARK: 'ml:mark',
     ML_OPENSELECTION: 'ml:openSelection',
     ML_OPENOPTIONS: 'ml:openOptions',
+    // R80 正式版更新提醒：popup 请求 SW 立即跑一次「当日检查」（仍受每日节流锁）。
+    ML_UPDATE_CHECK: 'ml:update-check',
     // R75 网页正文朗读：右键菜单 → background 转发给当前标签页的 page-speak.js。
     // PARAGRAPH 带 selectionText（选中文本优先），TOGGLE 为整页连播开/停。
     ML_READ_PARAGRAPH: 'ml:read-paragraph',

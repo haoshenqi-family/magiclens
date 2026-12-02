@@ -16,6 +16,17 @@ let siteDisabled = null; // null = 非 http(s) 页或状态未就绪
 const mlManifest = chrome.runtime.getManifest();
 $ver.textContent = `v${mlManifest.version_name || mlManifest.version}`;
 
+// R80：通知被系统折叠/未授权时，popup 打开仍能看到同一份更新提醒。
+chrome.runtime.sendMessage({ type: MSG.ML_UPDATE_CHECK }, (resp) => {
+  if (chrome.runtime.lastError || !resp || !resp.ok || !resp.result) return;
+  const line = document.createElement('div');
+  line.style.cssText = 'margin:6px 0;padding:6px 8px;border-radius:6px;background:#ecfdf5;color:#065f46;font-size:12px;line-height:1.4;cursor:pointer;';
+  line.textContent = `有新正式版 v${resp.result.latest}，点击查看下载`;
+  line.addEventListener('click', () => window.open(resp.result.releaseUrl, '_blank', 'noopener'));
+  const box = document.getElementById('status') || document.body;
+  box.prepend(line);
+});
+
 // L6（架构评审）：生词判定失败的常驻原因行——高亮页失败不再纯静默（highlight.js
 // 经 storage.local 上报），popup 打开即可见「为什么没有生词」的真实原因。
 chrome.storage.local.get({ analyzeLastError: null }, ({ analyzeLastError }) => {

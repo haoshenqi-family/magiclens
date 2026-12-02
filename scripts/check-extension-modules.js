@@ -35,6 +35,10 @@ async function main() {
       get: async () => ({}),
       set: async () => {},
     },
+    local: {
+      get: async (defaults) => ({ ...defaults }),
+      set: async () => {},
+    },
   };
 
   const chrome = {
@@ -45,10 +49,17 @@ async function main() {
       onInstalled: { addListener: () => {} },
       onStartup: { addListener: () => {} },
       sendMessage: () => {},
+      getManifest: () => ({ version: '0.8.41', version_name: '0.8.41-202612021100' }),
+      getURL: (path) => `chrome-extension://magiclens-contract-check/${path}`,
       openOptionsPage: () => {},
     },
     storage,
     commands: { onCommand: { addListener: () => {} } },
+    notifications: {
+      create: async () => {},
+      clear: async () => {},
+      onClicked: { addListener: () => {} },
+    },
     contextMenus: {
       removeAll: (cb) => { if (cb) cb(); },
       create: () => {},
@@ -94,6 +105,8 @@ async function main() {
   assert.equal(typeof context.__magicLensIciba.lookupWithStemming, 'function',
     'iciba.js 必须公开 lookupWithStemming');
   assert.equal(typeof messageListener, 'function', 'background.js 必须注册消息监听器');
+  assert.equal(context.__magicLensRpc.MSG.ML_UPDATE_CHECK, 'ml:update-check',
+    'rpc.js 必须注册更新检查消息');
 
   const response = await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('ML_TRANSLATE 冒烟超时')), 2000);
@@ -556,6 +569,28 @@ async function main() {
     'R76：段落文本必须剔除内联译文块（列表项译文块插在元素内部，否则重扫掉出朗读列表）');
 
   console.log('PASS extension module contract: R76 paragraph tools speak + translate');
+
+  // ---- R80 正式版更新提醒契约：每日一次 + 仅纯 X.Y.Z + popup 兜底 ----
+  const bgR80 = read('background.js');
+  const popupR80 = read('popup.js');
+  assert.ok(manifest.permissions.includes('notifications'), 'R80 更新提醒需要 notifications 权限');
+  assert.ok(bgR80.includes('checkGitHubReleaseUpdate()'), 'onInstalled/onStartup 必须激活时检查更新');
+  assert.ok(bgR80.includes('onStartup.addListener(() => {') && bgR80.includes('onInstalled.addListener((details) => {'),
+    '浏览器启动与扩展安装两个激活点都必须挂接');
+  assert.ok(bgR80.includes('const today = new Date().toISOString().slice(0, 10)'),
+    '每日节流必须按 YYYY-MM-DD 记录');
+  assert.ok(bgR80.includes('if (last && last.day === today)'), '同一天不得重复出网');
+  assert.ok(bgR80.includes('FORMAL_RELEASE_RE') && bgR80.includes('isFormalRelease(latest)'),
+    'latest tag 必须过滤为纯 X.Y.Z 正式版');
+  assert.ok(bgR80.includes('compareVersions(fetched.latest, current) !== 1'),
+    '只有 latest 高于当前版本才提醒');
+  assert.ok(bgR80.includes('chrome.notifications.create(UPDATE_NOTIFICATION_ID'),
+    '发现新正式版必须发送系统通知');
+  assert.ok(bgR80.includes('ML_UPDATE_CHECK'), 'background 必须处理 popup 的更新检查消息');
+  assert.ok(popupR80.includes('ML_UPDATE_CHECK') && popupR80.includes('resp.result.latest'),
+    'popup 必须兜底展示同一份更新结果');
+
+  console.log('PASS extension module contract: R80 formal GitHub release update reminder');
 }
 
 main().catch((error) => {

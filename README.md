@@ -67,7 +67,7 @@
 
 ### 更新
 
-扩展**不上架 Chrome Web Store**，仅经 GitHub Releases 分发：更新需重新下载 zip 并在 `chrome://extensions` 重载（无自动更新）。带 `X.Y.Z-时间戳` 后缀的是测试版（不发 Release），纯 `X.Y.Z` 是正式版。
+扩展**不上架 Chrome Web Store**，仅经 GitHub Releases 分发：每天首次激活扩展会检查一次最新正式版 Release，发现新正式版会系统通知并在 popup 提示，点击直达下载页。更新需重新下载 zip 并在 `chrome://extensions` 重载（无自动更新）。带 `X.Y.Z-时间戳` 后缀的是测试版（不发 Release、不提醒），纯 `X.Y.Z` 是正式版。
 
 ## 与 magicbook 的关系
 
