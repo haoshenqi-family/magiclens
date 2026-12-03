@@ -261,3 +261,19 @@ idea 回写待用户令（本仓 idea 未建）。
 - **版本/状态**：`0.8.39-202611271639` 测试版；LLD `r78-blob-paragraphs/lld.md`、手工 AC
   `r78-blob-paragraphs/ac/manual-ac.md`（6 条）；L1 README / L2 design §26 / L3 两篇已回填。
   待真机验收；正式发布待用户确认。
+
+## 2026-12-03（R81：发布 v0.8.41——账号名展示 + 正式版更新提醒）
+
+**对 R81 的回应**：用户指令「magiclens 发一个 release」。按两段式发布：
+
+- **闸门**：浏览器全特性 **20/20 PASS**（含 R80 更新提醒）；`guard.py --repo magiclens`
+  20 行缺口 0；`node --check` 与 `check-extension-modules.js` 全绿。
+- **发布**：`faf6074` 清理时间戳 → develop；`124fc76` 合入 release；workflow
+  `47013782332` success；Release `v0.8.41` 正式发布，资产
+  `magiclens-extension-v0.8.41.zip`（152062 B），包内 manifest 为纯 `0.8.41` 且含
+  `notifications` 权限。
+- **回滚**：保留 v0.8.38 Release zip；如需回滚，用户侧重新加载旧 zip；源码侧可 revert
+  release merge 或回退到 `b5329b4`（需用户确认）。
+
+**台账总结**：`requests.md` 第 81 条已回填发布证据；plan / R79 / R80 LLD 状态改为
+已随 v0.8.41 正式发布。PingCode 回写待用户令。
