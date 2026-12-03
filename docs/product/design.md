@@ -57,6 +57,8 @@ moon-well 认证三通道：
 - **正式版 `X.Y.Z`**：**用户确认**可发布后，清理 `version_name` 时间戳推送到 `develop`，再由 AI merge `develop` 到 `release` 分支——push 到 `release` 才触发 [.github/workflows/release.yml](../../.github/workflows/release.yml)（R18 起，原 develop 触发已废除；`release` 分支随 R18 自 develop HEAD 建立）：打 `vX.Y.Z` tag、创建 GitHub Release、附 `extension/` 打包 zip；测试后缀或 Release 已存在均跳过。
 - **分发渠道（2026-10-07，R23 决策）**：**仅通过 GitHub Releases 分发，不上架 Chrome Web Store**——避免注册费、`<all_urls>` 广泛权限深度审核与后续每次更新的审核维护成本；用户经开发者模式加载 zip 自装。商店上架材料已备好备用：[listing.md](webstore/listing.md)（listing 文案/权限理由/截图规格）与 [PRIVACY.md](../../PRIVACY.md)（隐私政策），未来决定上架时直接可用。注意 GitHub 分发的固有限制：扩展更新需手动重新下载 zip 并在 `chrome://extensions` 重载（无自动更新通道）。
 
+**更新提醒（2026-12-02，R80）**：service worker 在浏览器启动/扩展安装激活时调用 GitHub `releases/latest`；`chrome.storage.local` 记录当天检查日期，一天最多出网一次。仅比较纯 `X.Y.Z` 正式版，发现高于当前 `version_name` 的版本时用系统通知提醒，点击直达 Releases；popup 打开时从同一检查结果兜底展示。带时间戳的测试版本不参与提醒。
+
 ## 7. 金山词霸直连快路径（2026-10-07，R15，v0.6.0）
 
 **决策**：单词划词由 background service worker 直连金山词霸 suggest 接口（`dict-mobile.iciba.com`，免费无凭证，与 moon-well `IcibaDictClient` 同一端点同一解析口径），miss/异常静默回退 moon-well `/vocabulary/reading/translate`。moon-well 零改动，magicbook 不受影响。
@@ -468,3 +470,25 @@ keydown 监听 + 设置页录制**（沉浸式翻译同款交互）；默认键�
   撤销不动网络；「译」不触发整页发现（`start(false)`），不会把一次点击放大成整页计费。
 - 翻译块的插入/撤销仍归 `page-translate.js`（`data-magiclens-translation` 排除标记不变），
   朗读的高亮/滚屏互不干扰。
+
+## 26. 正文块兼容自定义元素；自建 UI 点击不重采选区（2026-11-27，R78，v0.8.39）
+
+**背景**：Google 支持社区帖子正文放在 `<html-blob>` 自定义元素里（整页 0 个 `<p>`），
+`Alt+P` 报「未找到可翻译段落」、段末 ▶/译 不出现；同页气泡里点「译」无任何反馈。
+
+**决策一：正文块解析收口到 `common.js`**（`__magicLensTextBlockSelector` /
+`__magicLensClosestTextBlock`）——
+
+- 标准段标签集并入 `HTML-BLOB`；未命中时从点击元素向上最多 8 层找「块级显示 + 文本 ≥40 字」
+  的最近容器，兜住 div 承载正文的站点；
+- 统一排除代码/编辑器/导航/页脚/地标 role，只解析候选，资格与计费口径仍归各模块；
+- 优点：page-translate 与 page-speak 共用一份命中口径，不再各自维护标签集；
+  代价：`html-blob` 整块按一段处理（`<br><br>` 多段帖子不细拆）。
+
+**决策二：`mouseup` 落在 `#magiclens-*` UI 内一律不重采选区**——
+
+- 点击气泡按钮会冒泡 `mouseup`，而 closed Shadow DOM 的点击不清页面选区；旧实现 60ms 后
+  重新 `processSelection` → `openBubble` 重置 `current/seq/`提示文案，在途翻译回包被
+  seq 判代丢弃，表现为「点译没反应」；
+- 与既有 `onMouseDown` 同一道 `composedPath()` 闸：扩展自己的 UI 点击永不触发选区采集，
+  页面正文划选不受影响。
