@@ -123,3 +123,5 @@
 81. **发布正式版 v0.8.41：R79账号名展示 + R80正式版更新提醒**（占号 2026-12-03；发布完成）：①**闸门**——`node browser/run.js --json` 全特性 **20/20 PASS**（含 ml-update-reminder）；`guard.py --repo magiclens` 矩阵 20 行缺口 0；`node --check` 三文件全过；`check-extension-modules.js` 全绿。②**发布动作**——`faf6074` 清理 `version_name` 时间戳（`0.8.41-202612021100` → `0.8.41`）push develop；release 侧 `--no-ff` 合并 origin/develop 得 `124fc76`，push release；workflow `47013782332` success。③**产物**——GitHub Release `v0.8.41`（正式、非草稿/预发布，2026-12-03T01:42:39Z），资产 `magiclens-extension-v0.8.41.zip`（152062 B）；包内 manifest `version/version_name=0.8.41`，含 `notifications` 权限；tag `v0.8.41` → `faf6074`（develop 侧去时间戳提交）。④**覆盖范围**——R79 设置页登录状态展示账号名、R80 GitHub 正式版每日更新提醒。⑤**遗留**——PingCode idea/版本状态回写待用户令；R79/R80 真机手工 AC 仍按各自 AC 清单执行。
 
 82. **去掉 Shift 悬停翻译别名，避免大写输入误触**（占号 2026-12-09；0.8.42-202612091704 测试版，开发完成待真机验收）：R72 裸 Shift 悬停监听会拦截 keydown，导致页面输入大写字母（如 `Shift+S`）丢失字符。本任务删除裸 Shift 别名，段落翻译保留 `Alt+P` 与段末「译」，双击 Alt 与 R74 防误伤机制不变；静态守卫加反向锁，集成套件改为「裸 Shift 不拦截」回归。
+
+83. **翻译段落默认快捷键改为 Alt+C**（占号 2026-12-09，待回填）
