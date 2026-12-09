@@ -1,7 +1,7 @@
 # HLD — R28 派生词族判定缺口（document↔documentation）
 
 > 状态：设计（草案 v1，2026-10-18，待用户第二轮讨论）
-> 关联：Ship [MAGICLENS-29 / idea nvvFdct0](https://haoshenqi.pingcode.com/ship/ideas/nvvFdct0)（缺陷，关联需求 MAGICLENS-15/R14）· PJM 工作项 MAGICLENS-2 · 历史：R16 installed 案例（屈折已覆盖）、R116 方案 A（大小写归一）已上线。
+> 关联：历史外部编号 MAGICLENS-29 / nvvFdct0（缺陷，关联需求 MAGICLENS-15/R14）· 历史工作项 MAGICLENS-2 · 历史：R16 installed 案例（屈折已覆盖）、R116 方案 A（大小写归一）已上线。
 
 ## 1. 问题与根因
 
