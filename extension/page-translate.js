@@ -14,13 +14,12 @@
  *  - 消息：ML_TRANSLATE_BATCH 经 background 中转（callApi 60s）；ML_PT_TOGGLE 两条入口
  *    （悬浮球经 SW 转发、popup 直发 tabs.sendMessage）同落本文件的 onMessage。
  *  - 快捷键（R71）：顶层文档 keydown（capture）分发两条——整页开关（默认 Alt+A，与
- *    沉浸式翻译一致）与悬停单段翻译（默认 Alt+P，翻译/撤销鼠标所在段落）；键位串存
+ *    沉浸式翻译一致）与悬停单段翻译（默认 Alt+C，翻译/撤销鼠标所在段落）；键位串存
  *    chrome.storage.sync（e.code 形制，common.js 三件套），设置页「快捷键」节可录制。
  *    边界：编辑态输入框不触发（mac 死键字符不搞双重效果）、域名禁用站静默、
  *    iframe 内聚焦不响应（单段只认顶层文档段落）。
- *  - 别名触发（R72，对齐沉浸式习惯）：双击 Alt（Mac 双击 ⌥，≤500ms）同切整页开关；
- *    按住 Shift 悬停到合格段落即翻译该段（复用 Alt+P 状态机，沉浸式选 Shift 正是为
- *    避开 mac Option 死键）。两个别名固定不可改键，不进 storage。
+ *  - 别名触发（R72；R82 收敛）：双击 Alt（Mac 双击 ⌥，≤500ms）同切整页开关。
+ *    裸 Shift 悬停别名已移除——裸 Shift 会拦截大写字母输入，改用 Alt+C 或段末「译」。
  *    R74 加固：e.repeat（长按重复）不算击；第二击后 150ms 静默窗内出现其他 keydown
  *    （如 Alt+A 的 A）即取消判定——防「双击后紧跟 Alt+A」键序误伤；批量回包带会话代，
  *    快速开关后旧会话在途回包只进页内缓存不插 DOM（防同段双译文）。
@@ -46,7 +45,7 @@
 
   // 沿用 page-extract.js 的块级标签集（Why 不含 SPAN：行内噪声大），PRE 剔除——代码块不该被翻译。
   // R78：并入 HTML-BLOB——Google 支持社区等站点的帖子正文就装在这个自定义元素里，
-  // 页面常常一个 <p> 都没有；不认它时 Alt+P/段末「译」/整页翻译全部找不到段落。
+  // 页面常常一个 <p> 都没有；不认它时 Alt+C/段末「译」/整页翻译全部找不到段落。
   const TEXT_TAGS = window.__magicLensTextBlockSelector
     || 'P,LI,BLOCKQUOTE,TD,TH,DD,DT,H1,H2,H3,H4,H5,H6,HTML-BLOB';
   // html-blob 内部若还有真正的段落标签，交给内层（整块+逐段都翻会重复计费）
@@ -58,7 +57,7 @@
     enabled: true,
     // R71 快捷键键位串（common.js __magicLensDefaults 单点）：'' = 禁用该键
     shortcutPageToggle: 'Alt+KeyA',
-    shortcutParagraph: 'Alt+KeyP',
+    shortcutParagraph: 'Alt+KeyC',
   };
   let active = false;         // 本页本次开启状态（按页临时态，无全局设置键）
   let docs = new Map();       // Document → {doc, win, io, mo, listeners[], rescanTimer}
@@ -558,18 +557,16 @@
   document.addEventListener('keydown', onKeydown, true);
   document.addEventListener('mousemove', onMousemove, { capture: true, passive: true });
 
-  /* ---------- R72 沉浸式风格别名触发：双击 Alt 切整页 + 按住 Shift 悬停单段 ---------- */
+  /* ---------- R72 沉浸式风格别名触发：双击 Alt 切整页 ---------- */
   const DOUBLE_ALT_MS = 500;   // 双击判定窗口；两次裸 Alt keydown 间隔 ≤500ms 视为双击
   const DOUBLE_ALT_QUIET = 150; // R74 静默确认窗：第二击后 150ms 内无其他 keydown 才触发——
-  // 裸 Alt down 可能只是 Alt+A / ⌥P 的前半按（真机实测：双击后 300ms 按 Alt+A，
+  // 裸 Alt down 可能只是 Alt+A / ⌥C 的前半按（真机实测：双击后 300ms 按 Alt+A，
   // 其 Alt down 距上一击 303ms 被误判成双击 → 连开两次）。判定延迟到窗口过了才 toggle
   let lastAltTap = 0;          // 上一次裸 Alt keydown 的时间戳（0=无连击记录）
   let doubleAltTimer = null;   // 待判定的双击定时器
   const BARE_ALT_RE = /^Alt(?:Left|Right)$/;
-  const BARE_SHIFT_RE = /^Shift(?:Left|Right)$/;
 
   const isBareAlt = (e) => BARE_ALT_RE.test(e.code || '') && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
-  const isBareShift = (e) => BARE_SHIFT_RE.test(e.code || '') && e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey;
 
   const cancelPendingDouble = () => {
     if (doubleAltTimer) { clearTimeout(doubleAltTimer); doubleAltTimer = null; }
@@ -593,16 +590,9 @@
       // 单次裸 Alt 不拦截不动作（网页自身行为零干扰），只记连击起点
       return;
     }
-    // 非 Alt 物理键打断双击判定（含 Alt+A 的 A、⌥P 的 P——它们的前半按在上方只记起点）
+    // 非 Alt 物理键打断双击判定（含 Alt+A 的 A、⌥C 的 C——它们的前半按在上方只记起点）
     cancelPendingDouble();
     lastAltTap = 0;
-    if (isBareShift(e)) {
-      // 按住 Shift 悬停（沉浸式交互对齐）：复用 Alt+P 的翻译/撤销状态机与资格闸。
-      // 误触面小：光标不在合格段落上时零反应；Shift+Tab/Shift+方向键/Shift+字母均非裸 Shift
-      e.preventDefault();
-      e.stopPropagation();
-      translateParagraphAt(lastX, lastY);
-    }
   }
   document.addEventListener('keydown', onAliasKeydown, true);
 

@@ -36,7 +36,7 @@
 - **▶ 朗读**：播放中变 ■（请求在途为 ⟳），再点即停；状态来自 `page-speak.js` 自己的
   `reader.lastEl`。
 - **译**：不重写翻译状态机，直接调 `page-translate.js` 的
-  `window.__magicLensParagraphTranslate(el)`（与 `Alt+P`、按住 Shift 悬停同一入口）；
+  `window.__magicLensParagraphTranslate(el)`（与 `Alt+C` 同一入口）；
   点一次翻当前段（单段 `translate-batch`，`start(false)` 不做整页发现），再点撤销。
   按钮态由 `__magicLensParagraphTranslateState(el)` 读同一份 `records`：在途 ⟳、
   已译 `is-done`（再点=撤销）。
@@ -73,4 +73,4 @@
 10. magicbook 阅读器页不出现第二套朗读 UI（iframe 不装配 + 扩展悬浮球让位）。
 11. 正文段末同时出现 ▶ 与 译；短标题（<40 字符）只有 ▶，不出现点了会报错的「译」。
 12. 点「译」→ 只发 1 段 `translate-batch`，译文块出现在该段下方、按钮变淡；再点撤销，
-     不发新请求；与 `Alt+P` 行为一致（同一段互相同步）。
+     不发新请求；与 `Alt+C` 行为一致（同一段互相同步）。

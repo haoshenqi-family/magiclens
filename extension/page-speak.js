@@ -275,7 +275,7 @@
   function syncTransIcon() {
     const state = hoverItem ? paraTransState(hoverItem.el) : 'n/a';
     const busy = transBusy(state);
-    // 不合格的段落（短标题等）只留 ▶：翻译按钮与 Alt+P 同一资格闸，不做「点了才报错」。
+    // 不合格的段落（短标题等）只留 ▶：翻译按钮与 Alt+C 同一资格闸，不做「点了才报错」。
     ui.trans.style.display = state === 'n/a' ? 'none' : 'inline-flex';
     ui.trans.classList.toggle('is-done', state === 'done');
     ui.trans.classList.toggle('is-loading', busy);

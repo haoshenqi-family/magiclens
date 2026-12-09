@@ -28,16 +28,17 @@
     // 供断网兜底；stored=false（用户从未在 buddy 页保存过）或无缓存时按注册表全量渲染。
     // 逐项可配的入口在设置页引导去 buddy 页（options.js）。
     // R71 翻译快捷键默认键位（串形制见 __magicLensComboFromEvent）：Alt+A=整页翻译开关
-    //（与沉浸式翻译一致）/ Alt+P=悬停单段翻译；''=禁用。设置页「快捷键」节可录制/清除。
+    //（与沉浸式翻译一致）/ Alt+C=悬停单段翻译（R83 由 Alt+P 改来：左手位、误按成
+    // ⌘C 只是复制，不会像 ⌘R 那样刷新页面）；''=禁用。设置页「快捷键」节可录制/清除。
     shortcutPageToggle: 'Alt+KeyA',
-    shortcutParagraph: 'Alt+KeyP',
+    shortcutParagraph: 'Alt+KeyC',
     // R75 网页正文朗读：Alt+S=整页连播开/停（每段悬浮 ▶ 与右键菜单不受此键位影响）
     shortcutReadAloud: 'Alt+KeyS',
   });
 
   /* R78：正文文本块解析（page-translate / page-speak 共用，单点口径）。
    * Why：段落引擎原先只认 P/LI/… 标准标签，Google 支持社区把帖子正文放在
-   * <html-blob> 自定义元素里（整页 0 个 <p>），Alt+P 与段末 ▶/译 全部落空。
+   * <html-blob> 自定义元素里（整页 0 个 <p>），Alt+C 与段末 ▶/译 全部落空。
    * 解析分两级：标准段标签（含 html-blob）优先；否则从命中元素向上找最近的
    * 块级文本容器（display 非 inline、文本 ≥40 字），兜住 div 承载正文的站点。
    * 这里只解析「候选元素」，长度/中文占比/去重仍由各模块的 qualifies 判。 */
@@ -248,7 +249,7 @@
 
   /* ---------- R71 翻译快捷键：键位串三件套（options / page-translate / 守卫三方共用） ----------
    * 串形制 = 修饰键（固定序 Alt,Ctrl,Meta,Shift）+ "+" + e.code，如 Alt+KeyA、Ctrl+Shift+Comma。
-   * Why 存 e.code 不存 e.key：macOS Option 组合把 e.key 变成死键字符（Alt+A→å、Alt+P→π），
+   * Why 存 e.code 不存 e.key：macOS Option 组合把 e.key 变成死键字符（Alt+A→å、Alt+C→ç），
    * 按 key 匹配在 Mac 上整段失效；e.code 是物理键位，跨布局稳定。空串 = 该键禁用。
    * Why 落 common.js 纯函数：options 页不加载 page-translate.js（R69 registry 同因），
    * 且 Node 守卫（check-extension-modules.js R71 段）可直接锁契约防漂移。 */
