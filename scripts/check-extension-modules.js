@@ -468,8 +468,10 @@ async function main() {
   assert.ok(ptSrc.includes('__magicLensComboMatches'), '触发匹配必须走 common.js 三件套（禁私写匹配逻辑）');
   assert.ok(ptSrc.includes('onAliasKeydown') && ptSrc.includes('DOUBLE_ALT_MS'),
     'R72：必须挂别名监听（双击 Alt 切整页，500ms 窗口常量在册）');
-  assert.ok(/BARE_ALT_RE|Alt\(\?:Left\|Right\)/.test(ptSrc) && /BARE_SHIFT_RE|Shift\(\?:Left\|Right\)/.test(ptSrc),
-    'R72：双击 Alt/Shift 悬停必须按物理键 code（AltLeft/ShiftLeft 族）识别，不得按 e.key');
+  assert.ok(/BARE_ALT_RE|Alt\(\?:Left\|Right\)/.test(ptSrc),
+    'R72：双击 Alt 必须按物理键 code（AltLeft 族）识别，不得按 e.key');
+  assert.ok(!ptSrc.includes('isBareShift') && !ptSrc.includes('BARE_SHIFT_RE'),
+    'R82：不得回归裸 Shift 悬停别名（拦截 keydown 会导致大写字母输入失败）');
   const mainEntryR71 = manifest.content_scripts.find((entry) => entry.js.includes('page-translate.js'));
   assert.ok(mainEntryR71.js.indexOf('common.js') < mainEntryR71.js.indexOf('page-translate.js'),
     'page-translate.js 必须晚于 common.js 注入（依赖 defaults 与 combo 三件套）');
@@ -484,7 +486,7 @@ async function main() {
   assert.ok(optSrc.includes('shortcutPageToggle') && optSrc.includes('shortcutParagraph'),
     'options.js 必须读写两个快捷键设置键');
 
-  console.log('PASS extension module contract: R71 translate shortcuts combo contract');
+  console.log('PASS extension module contract: R71/R82 translate shortcuts combo contract');
 
   // ---- R73 缺陷回归锁：元素级 TreeWalker 不得用 FILTER_REJECT ----
   // REJECT 语义=连子树一起剪掉：真实页面正文都嵌在 div/article 容器里，从 body 出发

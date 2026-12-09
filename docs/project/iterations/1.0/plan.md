@@ -30,6 +30,7 @@
 | MAGICLENS-15 R78 缺陷：气泡「译」点击无效 + Alt+P/段末工具识别不到 html-blob 正文 | 缺陷 | （无 PJM，台账承载） | [r78-blob-paragraphs/](./r78-blob-paragraphs/)（LLD + AC） | 开发完成（0.8.39-202611271639 测试版），待真机验收 |
 | MAGICLENS-16 R79 设置页登录状态显示账号名 | 修改意见 | （无 PJM，台账承载） | [r79-account-name/](./r79-account-name/)（LLD + AC） | 已随 **v0.8.41** 正式发布（2026-12-03，GitHub Release） |
 | MAGICLENS-17 R80 正式版更新提醒 | 用户故事 | （无 PJM，台账承载） | [r80-update-reminder/](./r80-update-reminder/)（LLD + AC） | 已随 **v0.8.41** 正式发布（2026-12-03，GitHub Release） |
+| MAGICLENS-18 R82 去掉 Shift 悬停翻译别名（避免吞大写字母） | 修改意见 | （无 PJM，台账承载） | [r82-remove-shift-hover/](./r82-remove-shift-hover/)（LLD） | 开发完成（0.8.42-202612091704 测试版），待真机验收 |
 
 ## 备注
 

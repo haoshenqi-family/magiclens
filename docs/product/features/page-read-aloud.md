@@ -36,7 +36,7 @@
 - **▶ 朗读**：播放中变 ■（请求在途为 ⟳），再点即停；状态来自 `page-speak.js` 自己的
   `reader.lastEl`。
 - **译**：不重写翻译状态机，直接调 `page-translate.js` 的
-  `window.__magicLensParagraphTranslate(el)`（与 `Alt+P`、按住 Shift 悬停同一入口）；
+  `window.__magicLensParagraphTranslate(el)`（与 `Alt+P` 同一入口）；
   点一次翻当前段（单段 `translate-batch`，`start(false)` 不做整页发现），再点撤销。
   按钮态由 `__magicLensParagraphTranslateState(el)` 读同一份 `records`：在途 ⟳、
   已译 `is-done`（再点=撤销）。
