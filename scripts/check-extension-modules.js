@@ -428,7 +428,7 @@ async function main() {
   // ④options 录制器接线（录制框+清除按钮+combo 函数引用）。
   const defaults = context.__magicLensDefaults;
   assert.equal(defaults.shortcutPageToggle, 'Alt+KeyA', 'defaults 必须有 shortcutPageToggle（默认 Alt+A，与沉浸式翻译一致）');
-  assert.equal(defaults.shortcutParagraph, 'Alt+KeyP', 'defaults 必须有 shortcutParagraph（默认 Alt+P）');
+  assert.equal(defaults.shortcutParagraph, 'Alt+KeyC', 'R83：翻译段落默认 Alt+C（左手位，误按成 ⌘C 无破坏性）');
 
   const comboOf = context.__magicLensComboFromEvent;
   const comboMatch = context.__magicLensComboMatches;
@@ -566,7 +566,7 @@ async function main() {
     && ptSrc.includes('window.__magicLensParagraphTranslate ='),
     'R76：page-translate 必须暴露段落翻译入口');
   assert.ok(/function translateParagraphAt[\s\S]{0,400}translateParagraphEl\(el\)/.test(ptSrc),
-    'R76：Alt+P 与段末「译」必须共用 translateParagraphEl');
+    'R76：Alt+C 与段末「译」必须共用 translateParagraphEl');
   assert.ok(readSrc.includes('[data-magiclens-translation]'),
     'R76：段落文本必须剔除内联译文块（列表项译文块插在元素内部，否则重扫掉出朗读列表）');
 

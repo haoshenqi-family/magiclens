@@ -31,6 +31,7 @@
 | MAGICLENS-16 R79 设置页登录状态显示账号名 | 修改意见 | （无 PJM，台账承载） | [r79-account-name/](./r79-account-name/)（LLD + AC） | 已随 **v0.8.41** 正式发布（2026-12-03，GitHub Release） |
 | MAGICLENS-17 R80 正式版更新提醒 | 用户故事 | （无 PJM，台账承载） | [r80-update-reminder/](./r80-update-reminder/)（LLD + AC） | 已随 **v0.8.41** 正式发布（2026-12-03，GitHub Release） |
 | MAGICLENS-18 R82 去掉 Shift 悬停翻译别名（避免吞大写字母） | 修改意见 | （无 PJM，台账承载） | [r82-remove-shift-hover/](./r82-remove-shift-hover/)（LLD） | 开发完成（0.8.42-202612091704 测试版），待真机验收 |
+| MAGICLENS-19 R83 翻译段落默认快捷键改为 Alt+C | 修改意见 | （无 PJM，台账承载） | [r83-shortcut-alt-c/](./r83-shortcut-alt-c/)（LLD + AC） | 开发完成（0.8.43-202612091724 测试版），待真机验收 |
 
 ## 备注
 

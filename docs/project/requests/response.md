@@ -1,6 +1,6 @@
 # response.md — 对话回应记录（仅保留最近 10 个 request 的回应）
 
-> 归档索引：[response-R1-R10.md](response-archive/response-R1-R10.md) · [response-R11-R15.md](response-archive/response-R11-R15.md)（2026-10-07 R25 完成时补执行 R10/R20 漏掉的归档） · [response-R16.md](response-archive/response-R16.md)、[response-R17-R18.md](response-archive/response-R17-R18.md)（2026-10-08 R28 收口时搬移） · [response-R19.md](response-archive/response-R19.md)（2026-10-08 R29 完成时搬移） · [response-R20.md](response-archive/response-R20.md)（2026-10-08 R30 完成时搬移） · [response-R21-R22.md](response-archive/response-R21-R22.md)（2026-10-08 R32 完成时搬移） · [response-R23-R24.md](response-archive/response-R23-R24.md) · [response-R28.md](response-archive/response-R28.md) · [response-R25.md](response-archive/response-R25.md)（2026-10-10 R35 完成时搬移） · [response-R26.md](response-archive/response-R26.md)（2026-10-10 R36 写入触发轮转搬移） · [response-R27.md](response-archive/response-R27.md)（2026-10-10 R38 写入触发轮转搬移） · [response-R29.md](response-archive/response-R29.md)（2026-10-11 R40 写入触发轮转搬移） · [response-R30-R31.md](response-archive/response-R30-R31.md)（2026-10-11 R41 集成时窗口超限搬移） · [response-R32.md](response-archive/response-R32.md)（2026-10-13 R43 写入触发轮转搬移） · [response-R33.md](response-archive/response-R33.md)（2026-10-14 R44 写入触发轮转搬移） · [response-R34.md](response-archive/response-R34.md)（2026-10-15 R45 写入触发轮转搬移） · [response-R35-R38.md](response-archive/response-R35-R38.md)（2026-10-16 R50 写入触发轮转搬移，窗口回 10 条 request 内） · [response-R41.md](response-archive/response-R41.md)（2026-10-27 R56 写入触发轮转搬移） · [response-R45.md](response-archive/response-R45.md)（2026-10-21 R51 写入触发轮转搬移） · [response-R39.md](response-archive/response-R39.md)（2026-10-27 R52 写入触发轮转搬移） · [response-R46.md](response-archive/response-R46.md)（2026-10-27 R53 写入触发轮转搬移） · [response-R40.md](response-archive/response-R40.md)（2026-10-27 R54 写入触发轮转搬移） · [response-R47.md](response-archive/response-R47.md)（2026-10-27 R55 写入触发轮转搬移） · [response-R42.md](response-archive/response-R42.md)（2026-10-29 R57 写入触发轮转搬移） · [response-R43.md](response-archive/response-R43.md)（2026-11-02 R58 写入触发轮转搬移） · [response-R44.md](response-archive/response-R44.md)（2026-11-08 R59 写入触发轮转搬移） · [response-R59.md](response-archive/response-R59.md)（2026-11-23 R71 写入触发轮转搬移） · [response-R60.md](response-archive/response-R60.md)（2026-11-23 R72 写入触发轮转搬移） · [response-R62.md](response-archive/response-R62.md)（2026-11-23 R73 写入触发轮转搬移） · [response-R63.md](response-archive/response-R63.md)（2026-11-23 R74 写入触发轮转搬移） · [response-R64-R68.md](response-archive/response-R64-R68.md)（2026-11-27 R78 写入触发轮转搬移，窗口回 10 条）
+> 归档索引：[response-R1-R10.md](response-archive/response-R1-R10.md) · [response-R11-R15.md](response-archive/response-R11-R15.md)（2026-10-07 R25 完成时补执行 R10/R20 漏掉的归档） · [response-R16.md](response-archive/response-R16.md)、[response-R17-R18.md](response-archive/response-R17-R18.md)（2026-10-08 R28 收口时搬移） · [response-R19.md](response-archive/response-R19.md)（2026-10-08 R29 完成时搬移） · [response-R20.md](response-archive/response-R20.md)（2026-10-08 R30 完成时搬移） · [response-R21-R22.md](response-archive/response-R21-R22.md)（2026-10-08 R32 完成时搬移） · [response-R23-R24.md](response-archive/response-R23-R24.md) · [response-R28.md](response-archive/response-R28.md) · [response-R25.md](response-archive/response-R25.md)（2026-10-10 R35 完成时搬移） · [response-R26.md](response-archive/response-R26.md)（2026-10-10 R36 写入触发轮转搬移） · [response-R27.md](response-archive/response-R27.md)（2026-10-10 R38 写入触发轮转搬移） · [response-R29.md](response-archive/response-R29.md)（2026-10-11 R40 写入触发轮转搬移） · [response-R30-R31.md](response-archive/response-R30-R31.md)（2026-10-11 R41 集成时窗口超限搬移） · [response-R32.md](response-archive/response-R32.md)（2026-10-13 R43 写入触发轮转搬移） · [response-R33.md](response-archive/response-R33.md)（2026-10-14 R44 写入触发轮转搬移） · [response-R34.md](response-archive/response-R34.md)（2026-10-15 R45 写入触发轮转搬移） · [response-R35-R38.md](response-archive/response-R35-R38.md)（2026-10-16 R50 写入触发轮转搬移，窗口回 10 条 request 内） · [response-R41.md](response-archive/response-R41.md)（2026-10-27 R56 写入触发轮转搬移） · [response-R45.md](response-archive/response-R45.md)（2026-10-21 R51 写入触发轮转搬移） · [response-R39.md](response-archive/response-R39.md)（2026-10-27 R52 写入触发轮转搬移） · [response-R46.md](response-archive/response-R46.md)（2026-10-27 R53 写入触发轮转搬移） · [response-R40.md](response-archive/response-R40.md)（2026-10-27 R54 写入触发轮转搬移） · [response-R47.md](response-archive/response-R47.md)（2026-10-27 R55 写入触发轮转搬移） · [response-R42.md](response-archive/response-R42.md)（2026-10-29 R57 写入触发轮转搬移） · [response-R43.md](response-archive/response-R43.md)（2026-11-02 R58 写入触发轮转搬移） · [response-R44.md](response-archive/response-R44.md)（2026-11-08 R59 写入触发轮转搬移） · [response-R59.md](response-archive/response-R59.md)（2026-11-23 R71 写入触发轮转搬移） · [response-R60.md](response-archive/response-R60.md)（2026-11-23 R72 写入触发轮转搬移） · [response-R62.md](response-archive/response-R62.md)（2026-11-23 R73 写入触发轮转搬移） · [response-R63.md](response-archive/response-R63.md)（2026-11-23 R74 写入触发轮转搬移） · [response-R64-R68.md](response-archive/response-R64-R68.md)（2026-11-27 R78 写入触发轮转搬移，窗口回 10 条） · [response-R71.md](response-archive/response-R71.md)（2026-12-09 R83 写入触发轮转搬移）
 
 - `response-archive/response-R50-R52.md`：R50 docs v2 迁移 / R51 发布链纯文档跳过打包 / R52 伴读抽屉去 token+站内链接——2026-11-13 R62 写入触发轮转搬移（窗口 12→13 压回 10），原样搬移不改写
 
@@ -9,6 +9,29 @@
 - `response-archive/response-R53.md`：R53 伴读抽屉语音双向（麦克风转写 + 回复朗读）——2026-11-13 R63 写入触发轮转搬移，原样搬移不改写
 
 - `response-archive/response-R69-R70.md`：R69 悬浮球气泡逐项配置 / R70 悬浮球配置切 buddy 页服务端真值——2026-12-09 R82 写入触发轮转搬移，原样搬移不改写
+
+- `response-archive/response-R71.md`：R71 翻译快捷键（Alt+A 整页开关 + Alt+P 悬停单段 + 设置页录制）——2026-12-09 R83 写入触发轮转搬移，原样搬移不改写
+
+## 2026-12-09（R83：翻译段落默认快捷键 Alt+P → Alt+C）
+
+### R83（用户：「`Alt+P` 有点儿太远了，不好按，有左半区不会跟浏览器，和操作系统快捷键冲突的组合键吗……`Alt+C` 吧 更好记」）
+
+- **决策**：翻译段落默认键位 `Alt+P` → **`Alt+C`**。左手位更近；误按成 `⌘C` 只是复制，
+  不会像 `⌘R` 那样刷新页面；Windows Chrome 无 `Alt+C` 默认绑定。`Alt+T` 因 Windows
+  应用菜单助记键风险被否，`Alt+R` 因贴近 `⌘R` 被否，`Alt+G` 语义不如 C 直观。
+- **不做迁移**：`chrome.storage.sync.get(defaults)` 只在键不存在时用新默认值——老用户
+  已自定义的键位（含仍想用 `Alt+P` 的）继续生效，不被静默改写。`Alt+A` 整页、`Alt+S`
+  朗读、双击 Alt 别名均不变。
+- **落位**：`common.js` 默认值与注释、`page-translate.js` 兜底默认/模块注释、`page-speak.js`
+  资格闸注释、`options.html` 说明、`README.md` 与 `page-read-aloud.md` 入口文案、
+  `check-extension-modules.js` 默认值断言、`manifest` `0.8.43-202612091724` 测试版；
+  `design.md` §23.1/§25 追加 R83 注记（历史 LLD/AC 不改写）。
+- **回归锁**：集成套件 `ml-shortcuts` 正向改 `KeyC`，并在最前面加反向断言——悬停段落派发
+  旧 `Alt+P` 必须零请求、零译文块；`ml-read-aloud` 注释同步 `Alt+C`；matrix 两行更新。
+- **验证**：`node --check`；`check-extension-modules.js` 全绿；`guard.py --repo magiclens`
+  20 行缺口 0；浏览器 `ml-shortcuts` 与全特性 20/20 PASS（`--ext` 指向本 worktree）。
+- **遗留**：真机 AC 8 条待用户（`r83-shortcut-alt-c/ac/manual-ac.md`，重点 Windows `Alt+C`
+  与输入框 `Option+C`）；正式发布待用户确认。
 
 ## 2026-12-09（R82：去掉 Shift 悬停翻译别名——避免吞掉大写字母输入）
 
@@ -28,22 +51,6 @@
 - **版本/状态**：`0.8.42-202612091704` 测试版；LLD
   `iterations/1.0/r82-remove-shift-hover/lld.md`。待真机验收（重点：输入框打 `S` 正常、
   `Alt+P` 与段末「译」仍可用、双击 Alt 仍开关整页）；正式发布待用户确认。
-
-## 2026-11-23（R71：翻译快捷键——Alt+A 整页开关 + Alt+P 悬停单段 + 设置页录制）
-
-### R71（用户：「magiclens 的段落翻译是否已经发布了，加一个快捷键设置。给翻译段落和整页翻译增加快捷键，参考沉浸式翻译。」）
-
-**先答问题**：R67 段落整页翻译**已开发完成、随测试版可用**（0.8.28 起，当前主检出 0.8.31），但**正式版未发布**（release 分支未 merge、无 GitHub Release，R66–R70 攒批次待用户确认按 §0.2 两段式），真机 AC 也未走。本 R71 在其上加快捷键。
-
-**口径拍板**（AskUserQuestion 二轮确认）：①「翻译段落」快捷键=**悬停单段翻译**（翻译/撤销鼠标所在段，与沉浸式翻译「鼠标悬停段落翻译」同款），非与整页同开关；②默认键位 `Alt+A`=整页开/关（与沉浸式翻译一致）+ `Alt+P`=单段，设置页可录制/清除。
-
-**设计决策**（详见 `iterations/1.0/r71-translate-shortcuts/lld.md` + design.md §23 ADR）——①**方案 A=扩展内 keydown 录制式**（沉浸式翻译同款），被否 chrome.commands（自定义 UI 归 Chrome 不可编程设置）；②键位串=`修饰键(固定序)+e.code` 存 storage.sync（**Why e.code**：mac Option 死键 å/π 使 e.key 匹配整段失效），''=禁用，defaults 两键进 `__magicLensDefaults`（R46 单点）；③combo 三件套（FromEvent/Matches/Label）落 common.js 纯函数（options 不加载 page-translate 同因 + Node 守卫可锁）；④单段=顶层 mousemove 记锚点 → elementFromPoint→closest(TEXT_TAGS)→`qualifies`（从 paragraphText 拆出的纯资格判定，两入口同门槛）；状态机 done→撤销（置 `dismissed` **防 MO 重扫复活**，sessionCache 留译文=复活零计费）、pending/loading→忽略、否则 `start(false)` 保底开启（**不做全页发现**，视口段落不得被放大成批量计费）→ enqueue 享既有攒批；⑤触发守卫=编辑态不触发（mac 死键不搞双重效果）+扩展自建 shadow host 忽略（closed shadow 重定向外层只见 host div，伴读抽屉打字不误触）+域名禁用站静默+未命中零拦截；命中才 preventDefault；⑥chip 分层重构：host/errBox 与 chipRow 拆开（inactive 时快捷键反馈走独立提示条 4s 消隐，✕ 的关闭语义只在 active 成立）——**坑：closed shadow 的 host.shadowRoot 恒 null，必须持 attachShadow 返回引用**。
-
-**落位**：common.js（defaults+三件套）/ page-translate.js（keydown capture 分发+单段+start(discover) 增参+storage.onChanged 即时采纳）/ options.html+js（「快捷键」节录制器：Esc 取消、冲突拒绝、清除=禁用）/ manifest 0.8.32-202611231607 测试版。moon-well 零改动。
-
-**验证**：node --check 全过；`check-extension-modules.js` +R71 契约段（combo round-trip/defaults 在册/page-translate 与 options 装配静态断言）全绿；套件同任务内同步：matrix +1（ml-shortcuts，18 行）、run.js 新特性用例（单段 1 请求 1 块→撤销零请求+900ms 防复活窗→编辑态守卫→Alt+A 两按=关再开、整页批次只含未缓存 5 段（**单段→整页不重复计费**实证）→再按关清干净→未命中零拦截）、e2e_bridge FEATURES +1，guard.py 三向全绿（缺口 0）；浏览器全特性回归 **18/18 PASS**、runner magiclens **21/21 PASS**。
-
-**遗留**：真机 AC 待用户（`ac/manual-ac.md` 16 条：录制/即时生效/编辑态/禁用站/mac 死键）；正式发布待用户确认按 §0.2 两段式（可与 R66–R70 同车）；PingCode idea 未建待用户令（R66–R70 同口径）。
 
 ## 2026-11-23（R72：翻译快捷键对齐沉浸式补充——双击 Alt 别名 + Shift 悬停单段 + Mac 说明）
 
