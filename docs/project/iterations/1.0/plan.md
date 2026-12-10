@@ -32,6 +32,7 @@
 | MAGICLENS-17 R80 正式版更新提醒 | 用户故事 | （台账承载） | [r80-update-reminder/](./r80-update-reminder/)（LLD + AC） | 已随 **v0.8.41** 正式发布（2026-12-03，GitHub Release） |
 | MAGICLENS-18 R82 去掉 Shift 悬停翻译别名（避免吞大写字母） | 修改意见 | （台账承载） | [r82-remove-shift-hover/](./r82-remove-shift-hover/)（LLD） | 已随 **v0.8.43** 正式发布（2026-12-09，GitHub Release + zip） |
 | MAGICLENS-19 R83 翻译段落默认快捷键改为 Alt+C | 修改意见 | （台账承载） | [r83-shortcut-alt-c/](./r83-shortcut-alt-c/)（LLD + AC） | 已随 **v0.8.43** 正式发布（2026-12-09，GitHub Release + zip） |
+| MAGICLENS-20 R85 修复更新提醒同日重载不重算版本 | 缺陷 | （台账承载） | [r80-update-reminder/](./r80-update-reminder/)（LLD + AC 更新注记） | In progress（0.8.44-202612101611 测试版，待真机验收） |
 
 ## 备注
 

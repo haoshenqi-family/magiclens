@@ -226,9 +226,11 @@ async function fetchLatestRelease() {
 
 async function checkGitHubReleaseUpdate(manual = false) {
   const today = new Date().toISOString().slice(0, 10);
+  const manifest = chrome.runtime.getManifest();
+  const current = String(manifest.version_name || manifest.version).split('-')[0];
   const saved = await chrome.storage.local.get(UPDATE_CHECK_KEY);
   const last = saved && saved[UPDATE_CHECK_KEY];
-  if (last && last.day === today) {
+  if (last && last.day === today && (!last.result || last.result.current === current)) {
     return { ok: true, result: last.result || null };
   }
 
@@ -239,8 +241,6 @@ async function checkGitHubReleaseUpdate(manual = false) {
   await chrome.storage.local.set({ [UPDATE_CHECK_KEY]: { day: today, result } });
   if (fetched.error) return manual ? { ok: false, error: fetched.error } : { ok: true };
 
-  const manifest = chrome.runtime.getManifest();
-  const current = String(manifest.version_name || manifest.version).split('-')[0];
   if (compareVersions(fetched.latest, current) !== 1) return { ok: true, result: null };
 
   const update = { ...result, current };

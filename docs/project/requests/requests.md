@@ -128,4 +128,6 @@
 
 84. **发布正式版 v0.8.43：R82 去掉 Shift 悬停别名 + R83 翻译段落默认 Alt+C**（占号 2026-12-09；发布完成）：①**闸门**——`node --check`（common/page-translate/page-speak/options）全过；`check-extension-modules.js` 10 段全绿；`guard.py --repo magiclens` 矩阵 20 行缺口 0；浏览器套件 `--ext $PWD/extension` 全特性 **20/20 PASS**。②**发布动作**——`636da18` 清理 `version_name` 时间戳（`0.8.43-202612091724` → `0.8.43`）push develop；release 侧 `--no-ff` 合并得 `e4ba560`，push release；workflow `48273518010` success。③**产物**——GitHub Release `v0.8.43`（正式、非草稿/预发布，2026-12-09T09:42:45Z），资产 `magiclens-extension-v0.8.43.zip`（151909 B，sha256 bfac300a…），包内 manifest `version/version_name=0.8.43` 且 `shortcutParagraph='Alt+KeyC'`。④**覆盖范围**——R82 移除裸 Shift 悬停别名（修复大写字母输入被吞）、R83 翻译段落默认键位 `Alt+P`→`Alt+C`（旧 `Alt+P` 不再触发，已自定义键位保留）。⑤**遗留**——PingCode 回写待用户令；R82/R83 真机手工 AC 仍按各自清单执行（重点 Windows `Alt+C`、输入框 `Option+C`）。
 
+85. **修复更新提醒同日重载不重算版本**（占号 2026-12-10；0.8.44-202612101611 测试版，开发完成待真机验收）：①**背景**——R80 每日缓存只看日期；用户在提示发布当天下载并重载到 v0.8.43 后，popup 仍读取 `{day, result}` 旧更新结果。②**修复**——缓存命中前校验 `result.current` 与当前 `version_name` 去时间戳后的值；不匹配则重新比较，并覆写 `result`。③**落位**——`background.js`、R80 LLD/AC 更新注记、L3 功能边界、迭代计划、集成用例 `ml-update-reminder`、manifest 0.8.44 测试版。④**验证**——模块契约检查与浏览器回归见 response；重点覆盖「旧版本缓存 + 当日 + 已升级」必须重新比较，并刷新 latest/current 或清除已过期提醒。⑤**遗留**——用户重载 0.8.44 测试版后确认不再显示 v0.8.43 旧文案；正式发布待用户确认。
+
 85. **修复更新提醒同日重载不重算版本**（占号 2026-12-10，待回填）
