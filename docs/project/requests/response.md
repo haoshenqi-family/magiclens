@@ -14,6 +14,31 @@
 
 - `response-archive/response-R72.md`：R72 翻译快捷键对齐沉浸式（双击 Alt 别名 + Shift 悬停单段 + Mac 说明）——2026-12-09 R84 发布写入触发轮转搬移，原样搬移不改写
 
+- `response-archive/response-R73.md`：R73 整页翻译「已译 0 段」TreeWalker FILTER_REJECT 缺陷——2026-12-23 R86 写入触发轮转搬移，原样搬移不改写
+
+## 2026-12-23（R86：设置页文案精简并加 GitHub 地址）
+
+### R86（用户：「登录会打开 moon-well 的统一登录页……这些太罗嗦了，精简一下，放一个 github 的地址」）
+
+- **改了什么**：设置页三块说明压短——「账号」hint 由三行压成一句（登录入口 / 令牌自动保存 /
+  显示账号名 / 注册引导），删去「后端固定走公网域名 moon-well.haoshenqi.top，内外网均可使用」
+  这类实现细节；「与 magicbook 的关系」由长段压成「同一 Authentik 账号 + 同一 moon-well 后端 +
+  数据互通」两短句，块末挂 **GitHub 仓库 · 使用说明** `https://github.com/haoshenqi-family/magiclens`；
+  「更多设置」只留「详细设置在 magicbook 阅读设置页管理、共用同一份数据」，删过程性描述与底部 hint。
+- **顺带修正**：阅读设置链接仍是旧域 `magicbook.haoyuhang.top`（已 301 到现域），改为
+  `magicbook.haoshenqi.top` 直连，省一次跳转。
+- **为什么删域名那句**：设置页只该回答「怎么登录、登录后看到什么」；后端域名属实现细节，
+  已由 L2 `design.md` §3 与 README 架构图承载，写进用户界面只是噪音。
+- **落位**：`extension/options.html` 三块文案 + 两个链接；`options.js` 零改动（该页无对应逻辑）；
+  `manifest.json` `0.8.45` / `0.8.45-202612231820` 测试版；LLD
+  `iterations/1.0/r86-options-copy/lld.md`；`plan.md` MAGICLENS-21。
+- **验证**：纯静态文案，**不新增/修改集成用例**——`ml-options-login-settings` 断言的登录状态文本、
+  `autoTranslate`/`ballEnabled` 落盘、域名管理与连接测试全部未受影响。闸门：`node --check
+  extension/options.js`、`check-extension-modules.js`（10 段全绿）、`check-ball-visibility.js`、
+  `check-selection-ai.js`、`guard.py --repo magiclens`（矩阵 20 行覆盖缺口 0）全过。浏览器全特性
+  未复跑（本轮未动任何 JS 逻辑，套件覆盖对象无变化）。
+- **遗留**：真机重载后抽查设置页排版（窄窗口下长链接是否换行拥挤）；正式发布待用户确认。
+
 ## 2026-12-09（R84：发布 v0.8.43——去掉 Shift 别名 + 翻译段落默认 Alt+C）
 
 **对 R84 的回应**：用户指令「发一个 release」。按两段式发布：
@@ -71,20 +96,6 @@
 - **版本/状态**：`0.8.42-202612091704` 测试版；LLD
   `iterations/1.0/r82-remove-shift-hover/lld.md`。待真机验收（重点：输入框打 `S` 正常、
   `Alt+P` 与段末「译」仍可用、双击 Alt 仍开关整页）；正式发布待用户确认。
-
-## 2026-11-23（R73：缺陷——整页翻译「已译 0 段」，TreeWalker FILTER_REJECT 跳子树）
-
-### R73（用户验收 R71/R72 时报：「段落翻译没有问题，整页翻译有问题」→ 症状确认：开了整页不翻译、chip 恒「已译 0 段」、同页 Alt+P 单段正常）
-
-**定性**：非 R71/R72 回归，是 **R67 原始缺陷真机首测暴露**。根因=`rescanDoc` 元素级 TreeWalker 对不匹配元素返回 `FILTER_REJECT`——**REJECT 语义=连整棵子树一起剪**：真实页面 `<p>` 都嵌在 div/article 容器里，从 body 遇第一个容器即全灭 → 发现数恒 0；Alt+P 走 `elementFromPoint+closest` 不经 walker 故正常，症状完全吻合。**为何漏网**：E2E fixture 的 6 个 `<p>` 恰是 body 直接子元素（扁平结构侥幸绕过 walker 剪枝）。
-
-**顺带发现同根因第二处**：`page-extract.js`（伴读「问 AI」网页上下文采集）第 32 行一字不差同款 REJECT——嵌套页面上伴读上下文也在采零（只带标题）。同次排查定位、同一行级修法，随 R73 一并修（条目注明，非无主修复）。highlight.js 的 SHOW_TEXT walker REJECT 打在无子树的文本节点上，无此缺陷不在范围。
-
-**修复**：两处 `FILTER_REJECT` → `FILTER_SKIP`（只跳节点本身、继续下钻）+ ⚠️ 语义注释；**回归锁两把**：①fixture 嵌套化（`article.html` 正文包进 `<article><div class="prose">`，真实页面形态，扁平结构永不再掩护此缺陷）；②守卫 R73 段（page-translate/page-extract 禁含 FILTER_REJECT、必含 FILTER_SKIP、fixture 嵌套结构在册）。**TDD 顺序**：先嵌套 fixture 复现 FAIL（批量请求 0 次）→ 改 SKIP → 全绿。
-
-**验证**：嵌套 fixture 下 `ml-page-translate`/`ml-shortcuts` 全过（6 段断言不变）；浏览器全特性 **18/18**、runner magiclens **21/21**、guard 三向 18 行缺口 0、模块契约守卫 6 段全绿。0.8.34-202611231721 测试版。
-
-**遗留**：真机复测整页翻译（嵌套正文页应正常翻译）；正式发布 R66–R73 攒批次待用户确认；PingCode idea 待用户令。
 
 ## 2026-11-23（R74：缺陷——双击 Alt 键序误伤 + 在途回包跨会话重复渲染，浏览器实测发现）
 
