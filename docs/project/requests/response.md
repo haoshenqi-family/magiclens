@@ -16,6 +16,33 @@
 
 - `response-archive/response-R73.md`：R73 整页翻译「已译 0 段」TreeWalker FILTER_REJECT 缺陷——2026-12-23 R86 写入触发轮转搬移，原样搬移不改写
 
+- `response-archive/response-R74.md`：R74 双击 Alt 键序误伤 + 在途回包跨会话重复渲染——2026-12-24 R87 写入触发轮转搬移，原样搬移不改写
+
+## 2026-12-24（R87：设置页改为左侧标签分栏）
+
+### R87（用户：「还是太乱了。左侧加个 tab 页面，每个只开放一类设置。最后是一个说明性质的文档。」）
+
+- **改了什么**：设置页从单列平铺改为左侧 6 标签 + 右侧面板——账号 / 划词与翻译 / 快捷键 /
+  常驻入口 / 域名管理 / 说明，默认打开「账号」（新用户第一诉求是登录）；最后一个是纯说明页，
+  合并「与 magicbook 的关系」「更多设置（阅读设置直达）」「文档与反馈（GitHub）」，并新增
+  「隐私」一段。
+- **为什么不拆成多个 html**：各渲染函数（登录态、域名列表、快捷键录制器）都挂在
+  `chrome.storage.onChanged` 上，拆多页会让同一份 storage 出现多个写入端与重复订阅；
+  单 DOM 翻 `hidden` 时控件 id 与既有接线零改动，回归面最小。
+- **首次安装引导卡**（`#ballAsk`）留在标签区之外的页首——新用户一进来就能看到，不受默认标签影响。
+- **落位**：`extension/options.html`（`.layout/.tabs/.panel` 结构与样式，控件 id 全保留）、
+  `extension/options.js`（仅新增 `showTab()` + 6 个点击接线，约 20 行）、`manifest.json`
+  `0.8.46` / `0.8.46-202612241108` 测试版、LLD `iterations/1.0/r87-options-tabs/lld.md`、
+  `plan.md` MAGICLENS-22；集成套件 `browser/run.js`（`ml-options-login-settings` 增标签断言：
+  默认只开账号、点快捷键/说明只翻对应面板）与 `matrix/magiclens.csv` 该行 note 同步。
+- **窄窗口降级**：`@media (max-width: 620px)` 下侧栏变顶部横排换行，避免小窗口两侧挤压。
+- **验证**：`node --check extension/options.js`、`check-extension-modules.js`（10 段，R71
+  快捷键元素断言仍过）、`check-ball-visibility.js`（R70 锁 B：`buddyConfigBtn` /
+  `__magicLensSiteOrigin` 仍在）、`check-selection-ai.js`、`guard.py --repo magiclens`
+  （矩阵 20 行缺口 0）全绿。浏览器套件本机缺 puppeteer-core（npm 拉取失败），未复跑；
+  用例已同步更新，待 CI/真机执行。
+- **遗留**：真机重载后核对六个标签排版与窄窗口降级；正式发布待用户确认。
+
 ## 2026-12-23（R86：设置页文案精简并加 GitHub 地址）
 
 ### R86（用户：「登录会打开 moon-well 的统一登录页……这些太罗嗦了，精简一下，放一个 github 的地址」）
@@ -96,22 +123,6 @@
 - **版本/状态**：`0.8.42-202612091704` 测试版；LLD
   `iterations/1.0/r82-remove-shift-hover/lld.md`。待真机验收（重点：输入框打 `S` 正常、
   `Alt+P` 与段末「译」仍可用、双击 Alt 仍开关整页）；正式发布待用户确认。
-
-## 2026-11-23（R74：缺陷——双击 Alt 键序误伤 + 在途回包跨会话重复渲染，浏览器实测发现）
-
-### R74（用户令「使用浏览器测试一下」→ CfT 真实浏览器实测暴露两个键序/时序缺陷）
-
-**实测环境**：CfT 加载 0.8.34 扩展 + 真实 dev moon-well 令牌 + 可信键盘事件（CDP Input 域），发现：①双击 Alt 开后 300ms 按 Alt+A → 撤销步失效、**同段两条不同译文**、chip「已译 13 段」；②页面出现重复真实翻译。
-
-**插桩实锤**：①keydown 时间线 `t=11 双击第二击→ON` → `t=313 Alt+A 的 Alt down（303ms<500ms 窗口）被当下一组双击第二击→误 toggle` → `t=314 A→再 toggle`——「双击后 ≤500ms 内任何 Alt 组合键」其前半按都误判，长按 Alt 的 keydown 重复（e.repeat）同样中招（**R72 缺陷**）。②`sendBatch` 回包仅守 `!active`：快速 OFF→ON 时旧会话在途回包落进新会话重复插 DOM（**R67 潜伏**，误伤放大器）。
-
-**修复**（page-translate.js）：`e.repeat` 守卫 + **静默确认窗**（第二击判定延迟 150ms，窗内任何其他 keydown 经 `cancelPendingDouble` 取消；stop 同步取消防幽灵 toggle）+ **会话代守卫**（`sessionSeq` 每次 start()+1，回包 stale 时仍写页内缓存——翻译费已花重开零计费——但跳过 DOM/chip/续发）。
-
-**回归锁**：套件 `ml-shortcuts` +⑩（双击开→立刻 Alt+A→恰好关闭不复活、零幽灵 toggle、repeat 零反应）；守卫 R74 段（repeat/静默窗/三处 cancelPendingDouble/会话代四断言）。
-
-**验证**：ml-shortcuts 全过；浏览器 18/18；guard 三向 18 行 0 缺口；契约守卫 7 段全绿；**CfT 真实浏览器端到端复测全过**——修复前失败的完整键序（整页→关→双击别名→Alt+P 单段→撤销）+ Wikipedia 真实页（首屏 8 段真实中文译文、scrollTo 后 IO 续批至 16 段、关闭清零），截图存档 /tmp/ml-browser-test/。0.8.35-202611232133 测试版。
-
-**遗留**：真机抽查 AC（`r74-shortcut-misfire/ac/manual-ac.md` 8 条，重点=双击后快速 Alt+A 手感）；正式发布 R66–R74 攒批次待用户确认；PingCode idea 待用户令。
 
 ## 2026-11-27（R75：网页正文段落朗读——默认 AI 音 + 每段 ▶ + 快捷键/右键菜单）
 

@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <style>
-    body { max-width: 560px; margin: 24px auto; padding: 0 16px; font: 14px/1.7 -apple-system, 'PingFang SC', 'Segoe UI', sans-serif; color: #1f2937; }
+    body { max-width: 780px; margin: 24px auto; padding: 0 16px; font: 14px/1.7 -apple-system, 'PingFang SC', 'Segoe UI', sans-serif; color: #1f2937; }
     /* Why：button 的 all:unset 会压过 UA 的 [hidden]{display:none}（登录/退出按钮显隐
        实际失效的既有坑），author 样式统一兜底 hidden 语义 */
     [hidden] { display: none !important; }
-    h1 { font-size: 18px; }
+    h1 { font-size: 18px; margin-bottom: 16px; }
     .field { margin-bottom: 18px; }
     label { display: block; font-weight: 600; margin-bottom: 4px; }
     #loginStatus { margin-bottom: 10px; }
@@ -42,97 +42,157 @@
     .key-input { flex: 1; min-width: 0; border: 1px solid #d1d5db; border-radius: 8px; padding: 7px 10px; font: inherit; color: #374151; background: #f9fafb; cursor: pointer; }
     .key-input.rec { outline: 2px solid #c7d2fe; color: #4f46e5; background: #fff; }
     .key-input::placeholder { color: #9ca3af; }
+    /* R87 左侧标签分栏：nav 只管切换，面板仍是同一份 DOM（控件 id/接线零改动） */
+    .layout { display: flex; gap: 22px; align-items: flex-start; }
+    .tabs { flex: 0 0 128px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 16px; }
+    .tabs button { all: unset; cursor: pointer; padding: 8px 12px; border-radius: 8px; font-size: 13px; color: #4b5563; }
+    .tabs button:hover { background: #f3f4f6; }
+    .tabs button.active { background: #eef2ff; color: #4f46e5; font-weight: 600; }
+    .tabs button:focus-visible { outline: 2px solid #c7d2fe; }
+    .panels { flex: 1; min-width: 0; }
+    .panel h2 { font-size: 15px; margin: 0 0 12px; }
+    @media (max-width: 620px) {
+      .layout { flex-direction: column; gap: 12px; }
+      .tabs { position: static; flex: none; flex-direction: row; flex-wrap: wrap; }
+    }
   </style>
 </head>
 <body>
   <h1>MagicLens 词镜 · 设置</h1>
 
-  <!-- R54 首次安装引导：安装时 background 自动打开本页，卡片在用户表态（ballAsked）前常驻页首 -->
+  <!-- R54 首次安装引导：安装时 background 自动打开本页，卡片在用户表态（ballAsked）前常驻页首。
+       R87：留在标签区之上——新用户一进来就能看到，不受默认标签页影响。 -->
   <div class="field ball-ask" id="ballAsk" hidden>
     <label>要把伴读入口常驻到其他网页吗？</label>
-    <div class="about">开启后，除 magicbook 站内（使用站点自带悬浮球）外，网页右下角会显示一个 MagicLens 悬浮球，点一下就能打开 AI 伴读抽屉，不用先划词。域名管理名单里的站点不显示；随时可以在下方「常驻入口」开关里改变主意。</div>
+    <div class="about">开启后，除 magicbook 站内（使用站点自带悬浮球）外，网页右下角会显示一个 MagicLens 悬浮球，点一下就能打开 AI 伴读抽屉，不用先划词。域名管理名单里的站点不显示；随时可以在「常驻入口」里改变主意。</div>
     <div class="row">
       <button id="ballAskOn">开启常驻入口</button>
       <button id="ballAskOff" class="ghost">暂不开启</button>
     </div>
   </div>
 
-  <div class="field">
-    <label>账号</label>
-    <div id="loginStatus" class="bad">检测中…</div>
-    <div class="row">
-      <button id="loginBtn">登录</button>
-      <button id="registerBtn" class="ghost">注册</button>
-      <button id="logoutBtn" class="ghost" hidden>退出登录</button>
-      <button id="test" class="ghost">测试连接</button>
-      <span id="testResult"></span>
-    </div>
-    <div class="hint">登录走 moon-well 统一登录页（Authentik，与 magicbook 同一账号），令牌自动保存，这里显示当前账号名；没有账号点「注册」走邀请制。</div>
-  </div>
+  <div class="layout">
+    <nav class="tabs" role="tablist" aria-label="设置分类">
+      <button id="tab-account" class="active" role="tab" aria-controls="panel-account">账号</button>
+      <button id="tab-translate" role="tab" aria-controls="panel-translate">划词与翻译</button>
+      <button id="tab-shortcut" role="tab" aria-controls="panel-shortcut">快捷键</button>
+      <button id="tab-entry" role="tab" aria-controls="panel-entry">常驻入口</button>
+      <button id="tab-domains" role="tab" aria-controls="panel-domains">域名管理</button>
+      <button id="tab-about" role="tab" aria-controls="panel-about">说明</button>
+    </nav>
 
-  <div class="field">
-    <label>与 magicbook 的关系</label>
-    <div class="about">
-      MagicLens 是 magicbook 阅读能力的浏览器插件版：<b>同一 Authentik 账号、同一 moon-well 后端</b>，划词、生词本、记忆与伴读数据完全互通。
-    </div>
-    <div class="row">
-      <a class="link" href="https://github.com/haoshenqi-family/magiclens" target="_blank" rel="noopener">GitHub 仓库 · 使用说明 ↗</a>
-    </div>
-  </div>
+    <main class="panels">
+      <!-- 账号 -->
+      <section class="panel" id="panel-account" role="tabpanel" aria-labelledby="tab-account">
+        <h2>账号</h2>
+        <div class="field">
+          <div id="loginStatus" class="bad">检测中…</div>
+          <div class="row">
+            <button id="loginBtn">登录</button>
+            <button id="registerBtn" class="ghost">注册</button>
+            <button id="logoutBtn" class="ghost" hidden>退出登录</button>
+            <button id="test" class="ghost">测试连接</button>
+            <span id="testResult"></span>
+          </div>
+          <div class="hint">登录走 moon-well 统一登录页（Authentik，与 magicbook 同一账号），令牌自动保存；没有账号点「注册」走邀请制。</div>
+        </div>
+      </section>
 
-  <div class="field">
-    <label>更多设置</label>
-    <div class="about">
-      单词难度等级、词汇量测试等详细设置在 magicbook 的「阅读设置」页管理，与插件共用同一份数据。
-    </div>
-    <div class="row">
-      <a class="link" href="https://magicbook.haoshenqi.top/reading/settings" target="_blank" rel="noopener">打开 magicbook · 阅读设置 ↗</a>
-    </div>
-  </div>
+      <!-- 划词与翻译 -->
+      <section class="panel" id="panel-translate" role="tabpanel" aria-labelledby="tab-translate" hidden>
+        <h2>划词与翻译</h2>
+        <div class="field">
+          <label><input type="checkbox" id="autoTranslate"> 选中即自动翻译（关闭后需点气泡里的「译」）</label>
+          <div class="hint">单个英文单词直连词典即时出译文；短语、句子与中文选区不自动翻译，气泡里把「AI」作为主按钮。生词高亮的开关在扩展弹窗（或 <b>Alt+U</b>）。</div>
+        </div>
+      </section>
 
-  <div class="field">
-    <label><input type="checkbox" id="autoTranslate"> 选中即自动翻译（关闭后需点气泡里的「译」）</label>
-  </div>
+      <!-- 快捷键 -->
+      <section class="panel" id="panel-shortcut" role="tabpanel" aria-labelledby="tab-shortcut" hidden>
+        <h2>快捷键</h2>
+        <!-- R71 翻译快捷键：录制式自定义（沉浸式翻译同款交互），存 chrome.storage.sync，''=禁用 -->
+        <div class="field">
+          <div class="row">
+            <span class="klabel">整页翻译 开/关</span>
+            <input type="text" id="scPage" class="key-input" readonly>
+            <button id="scPageClear" class="ghost">清除</button>
+          </div>
+          <div class="row">
+            <span class="klabel">翻译鼠标所在段落</span>
+            <input type="text" id="scPara" class="key-input" readonly>
+            <button id="scParaClear" class="ghost">清除</button>
+          </div>
+          <div class="row">
+            <span class="klabel">朗读网页正文 开/停</span>
+            <input type="text" id="scRead" class="key-input" readonly>
+            <button id="scReadClear" class="ghost">清除</button>
+          </div>
+          <div id="scErr" class="err-hint" hidden></div>
+          <div class="hint">点击输入框后按下组合键即可录制（Esc 取消，需含 Alt / Ctrl / ⌘ 任一修饰键；Mac 上 Alt = <b>⌥ Option</b>）；对已打开页面<b>即时生效</b>。<b>整页翻译</b>=当前网页正文随滚动整段双语对照（同悬浮球 🌐 / 弹窗按钮）；<b>翻译段落</b>=只译鼠标所在的那一段（默认 <b>Alt+C</b>），再按一次撤销；<b>朗读正文</b>=从当前视口起逐段 AI 朗读、自动滚屏，再按一次停止。另有固定别名：<b>双击 Alt / ⌥</b> 同样切换整页翻译。正在输入文字的编辑框内与域名管理名单站点不触发。</div>
+        </div>
+      </section>
 
-  <!-- R71 翻译快捷键：录制式自定义（沉浸式翻译同款交互），存 chrome.storage.sync，''=禁用 -->
-  <div class="field">
-    <label>快捷键</label>
-    <div class="row">
-      <span class="klabel">整页翻译 开/关</span>
-      <input type="text" id="scPage" class="key-input" readonly>
-      <button id="scPageClear" class="ghost">清除</button>
-    </div>
-    <div class="row">
-      <span class="klabel">翻译鼠标所在段落</span>
-      <input type="text" id="scPara" class="key-input" readonly>
-      <button id="scParaClear" class="ghost">清除</button>
-    </div>
-    <div class="row">
-      <span class="klabel">朗读网页正文 开/停</span>
-      <input type="text" id="scRead" class="key-input" readonly>
-      <button id="scReadClear" class="ghost">清除</button>
-    </div>
-    <div id="scErr" class="err-hint" hidden></div>
-    <div class="hint">点击输入框后按下组合键即可录制（Esc 取消，需含 Alt / Ctrl / ⌘ 任一修饰键；Mac 上 Alt = <b>⌥ Option</b>）；对已打开页面<b>即时生效</b>。<b>整页翻译</b>=当前网页正文随滚动整段双语对照（同悬浮球 🌐 / popup 按钮）；<b>翻译段落</b>=只译鼠标所在的那一段（默认 <b>Alt+C</b>），再按一次撤销；<b>朗读正文</b>=从当前视口起逐段 AI 朗读、自动滚屏，再按一次停止。另有固定别名：<b>双击 Alt / ⌥</b> 同样切换整页翻译。正在输入文字的编辑框内与域名管理名单站点不触发。</div>
-  </div>
+      <!-- 常驻入口 -->
+      <section class="panel" id="panel-entry" role="tabpanel" aria-labelledby="tab-entry" hidden>
+        <h2>常驻入口</h2>
+        <!-- R54 常驻入口开关（悬浮球）+ R70 逐项配置真值源=moon-well（buddy 页） -->
+        <div class="field">
+          <label><input type="checkbox" id="ballEnabled"> 悬浮球：网页右下角显示，点击直接打开 AI 伴读</label>
+          <div class="hint">已打开的页面<b>实时生效</b>（无需刷新）；magicbook 站内使用站点自带悬浮球，扩展球会自动隐藏；域名管理名单里的站点不显示；主开关关闭或扩展被禁用时也不显示。关闭后仍可划词点「问 AI」进入伴读。</div>
+          <div class="hint">气泡快捷功能（💬 对话 / 〰 生词高亮 / 🌐 整页翻译 / 🎓 每日学习 / 📚 书库 / 👤 我的）与滚动复习词卡与 <b>magicbook 伙伴页同一份配置</b>：在伙伴页「伙伴悬浮球快捷动作」勾选（扩展专有三项带「仅扩展」标），保存后扩展球下次构建生效；从未配置过 = 全部显示。</div>
+          <div class="row"><button id="buddyConfigBtn">打开 magicbook 伙伴页配置</button></div>
+        </div>
+      </section>
 
-  <!-- R54 常驻入口开关（悬浮球）+ R70 逐项配置真值源=moon-well（buddy 页） -->
-  <div class="field">
-    <label><input type="checkbox" id="ballEnabled"> 常驻入口（悬浮球）：网页右下角显示，点击直接打开 AI 伴读</label>
-    <div class="hint">已打开的页面<b>实时生效</b>（无需刷新）；magicbook 站内使用站点自带悬浮球，扩展球会自动隐藏；域名管理名单里的站点不显示；主开关关闭或扩展被禁用时也不显示。关闭悬浮球后仍可划词点「问 AI」进入伴读。</div>
-    <div class="hint">气泡快捷功能（💬 对话 / 〰 生词高亮 / 🌐 整页翻译 / 🎓 每日学习 / 📚 书库 / 👤 我的）与滚动复习词卡与 <b>magicbook 伙伴页同一份配置</b>：在伙伴页「伙伴悬浮球快捷动作」勾选（扩展专有三项带「仅扩展」标），保存后扩展球下次构建生效；从未配置过 = 全部显示。</div>
-    <div class="row"><button id="buddyConfigBtn">打开 magicbook 伙伴页配置</button></div>
-  </div>
+      <!-- 域名管理 -->
+      <section class="panel" id="panel-domains" role="tabpanel" aria-labelledby="tab-domains" hidden>
+        <h2>域名管理</h2>
+        <div class="field">
+          <div class="row">
+            <input type="text" id="domainInput" class="domain-input" placeholder="example.com、https://a.example.com/page、localhost 均可">
+            <button id="domainAdd">添加禁用</button>
+          </div>
+          <div id="domainErr" class="err-hint" hidden></div>
+          <ul id="domainList" class="dlist"></ul>
+          <div class="hint">名单中的域名及其全部子域停用划词翻译与生词高亮；端口不参与匹配（禁 localhost 即禁所有端口）。名单变更对已打开页面在<b>刷新后生效</b>。也可以在扩展弹窗里一键禁用/恢复当前站点；名单随浏览器账号同步。</div>
+        </div>
+      </section>
 
-  <div class="field">
-    <label>域名管理（禁用 MagicLens 的域名）</label>
-    <div class="row">
-      <input type="text" id="domainInput" class="domain-input" placeholder="example.com、https://a.example.com/page、localhost 均可">
-      <button id="domainAdd">添加禁用</button>
-    </div>
-    <div id="domainErr" class="err-hint" hidden></div>
-    <ul id="domainList" class="dlist"></ul>
-    <div class="hint">名单中的域名及其全部子域停用划词翻译与生词高亮；端口不参与匹配（禁 localhost 即禁所有端口）。名单变更对已打开页面在<b>刷新后生效</b>。也可以在扩展弹窗里一键禁用/恢复当前站点；名单随浏览器账号同步。</div>
+      <!-- 说明 -->
+      <section class="panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+        <h2>说明</h2>
+        <div class="field">
+          <label>与 magicbook 的关系</label>
+          <div class="about">
+            MagicLens 是 magicbook 阅读能力的浏览器插件版：<b>同一 Authentik 账号、同一 moon-well 后端</b>，划词、生词本、记忆与伴读数据完全互通。magicbook 读你书架里的电子书，MagicLens 把你正在浏览的整个网页当作你的书。
+          </div>
+        </div>
+        <div class="field">
+          <label>更多设置</label>
+          <div class="about">
+            单词难度等级、词汇量测试等详细设置在 magicbook 的「阅读设置」页管理，与插件共用同一份数据——在那边改完档位，新开或刷新网页即按新等级生效。
+          </div>
+          <div class="row">
+            <a class="link" href="https://magicbook.haoshenqi.top/reading/settings" target="_blank" rel="noopener">打开 magicbook · 阅读设置 ↗</a>
+          </div>
+        </div>
+        <div class="field">
+          <label>文档与反馈</label>
+          <div class="about">
+            功能表、安装步骤与更新日志都在仓库 README；问题与建议欢迎到仓库提 issue。
+          </div>
+          <div class="row">
+            <a class="link" href="https://github.com/haoshenqi-family/magiclens" target="_blank" rel="noopener">GitHub 仓库 · 使用说明 ↗</a>
+          </div>
+        </div>
+        <div class="field">
+          <label>隐私</label>
+          <div class="about">
+            令牌只存浏览器本地（<b>chrome.storage.sync</b>），不经过任何第三方；页面内容只在划词、翻译、朗读、伴读时按需上送 moon-well。
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
   <script src="common.js"></script>
