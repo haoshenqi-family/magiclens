@@ -133,3 +133,5 @@
 85. **修复更新提醒同日重载不重算版本**（占号 2026-12-10，待回填）
 
 86. **设置页文案精简并加 GitHub 地址**（占号 2026-12-23；0.8.45-202612231820 测试版，开发完成待真机验收）：①**背景**——设置页「账号」hint 与「与 magicbook 的关系」「更多设置」两块说明各约三行，用户要求精简，并把项目地址收敛到一个 GitHub 链接；另发现阅读设置链接仍指旧域 `magicbook.haoyuhang.top`。②**改动**——账号 hint 压成一句（登录入口 + 令牌自动保存 + 显示账号名 + 注册引导），删去公网域名等实现细节；关系块压成「同一 Authentik 账号 + 同一 moon-well 后端 + 数据互通」两短句，块末挂 `https://github.com/haoshenqi-family/magiclens`；更多设置只留一句「详细设置在 magicbook 阅读设置页管理、共用同一份数据」，删过程性描述与底部 hint；阅读设置链接改现域 `magicbook.haoshenqi.top`（省一次 301）。`options.js` 零改动。③**落位**——`extension/options.html`、`manifest.json` 0.8.45 测试版、`iterations/1.0/r86-options-copy/lld.md`、`plan.md` MAGICLENS-21、本条台账与 response。④**验证**——`node --check extension/options.js`、`check-extension-modules.js`（10 段）、`check-ball-visibility.js`、`check-selection-ai.js`、`guard.py --repo magiclens`（矩阵 20 行缺口 0）全绿；纯静态文案不新增/修改集成用例（`ml-options-login-settings` 断言的登录状态、开关落盘、域名管理与连接测试均未受影响）。⑤**遗留**——真机重载后抽查设置页排版（窄窗口下长链接是否换行拥挤）；正式发布待用户确认。
+
+87. **设置页改为左侧标签分栏**（占号 2026-12-24，待回填）
