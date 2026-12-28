@@ -18,6 +18,32 @@
 
 - `response-archive/response-R74.md`：R74 双击 Alt 键序误伤 + 在途回包跨会话重复渲染——2026-12-24 R87 写入触发轮转搬移，原样搬移不改写
 
+- `response-archive/response-R75.md`：R75 网页正文段落朗读（默认 AI 音 + 段末 ▶ + 快捷键/右键菜单）——2026-12-28 R88 写入触发轮转搬移，原样搬移不改写
+
+## 2026-12-28（R88：发布 v0.8.46——R85 更新提醒同日重算 + R86/R87 设置页改版）
+
+**对 R88 的回应**：用户指令「magic lens 发一个 release」。按 §0.2 两段式发布：
+
+- **闸门（正式发布态）**：`node --check` 扩展脚本全过；`check-extension-modules.js` 10 段全绿；
+  `check-ball-visibility.js`、`check-selection-ai.js` 全绿；`guard.py --repo magiclens` 矩阵 20 行
+  缺口 0；浏览器套件（Chrome for Testing 159 + xvfb，`--ext` 指向主检出 `extension/`）
+  全特性 **20/20 PASS**。
+- **用例修正**：`ml-update-reminder` 曾硬编码 `result.current === '0.8.44'`（写用例当时的版本），
+  升版后必然假失败；改为从被测扩展 `manifest.json` 读 `version_name` 去时间戳后断言，
+  版本升级不再需要改用例（ops 侧 `5d618c5`）。
+- **发布**：`ecdaa37` 清理时间戳（`0.8.46-202612241108` → `0.8.46`）push develop；
+  release 侧 `--no-ff` 合并得 `5c73667`，push release；workflow `52205999004` success。
+- **产物**：GitHub Release `v0.8.46`（正式、非草稿/预发布，2026-12-28T01:58:53Z），资产
+  `magiclens-extension-v0.8.46.zip`（152956 B，sha256 b540e42e…）；已下载校验包内 manifest
+  `version` / `version_name` 均为纯 `0.8.46`，`permissions` 为
+  `storage/offscreen/contextMenus/notifications`。
+- **覆盖范围**：R85 更新提醒同日重载重算、R86 设置页文案精简并加 GitHub 地址、
+  R87 设置页左侧 6 标签分栏。
+- **回滚**：保留 v0.8.43 Release zip；源码侧可 revert `5c73667` 或回退到 `e4ba560`（需用户确认）。
+
+**台账总结**：`requests.md` 第 88 条已回填发布证据；plan MAGICLENS-20/21/22 状态改为
+已随 v0.8.46 正式发布。R85/R86/R87 真机手工 AC 仍按各自清单执行（重点六个标签排版与窄窗口降级）。
+
 ## 2026-12-24（R87：设置页改为左侧标签分栏）
 
 ### R87（用户：「还是太乱了。左侧加个 tab 页面，每个只开放一类设置。最后是一个说明性质的文档。」）
@@ -123,38 +149,6 @@
 - **版本/状态**：`0.8.42-202612091704` 测试版；LLD
   `iterations/1.0/r82-remove-shift-hover/lld.md`。待真机验收（重点：输入框打 `S` 正常、
   `Alt+P` 与段末「译」仍可用、双击 Alt 仍开关整页）；正式发布待用户确认。
-
-## 2026-11-27（R75：网页正文段落朗读——默认 AI 音 + 每段 ▶ + 快捷键/右键菜单）
-
-### R75（用户：以 Anthropic《Building always-on agents》为例问「能让 magiclens 也朗读段落吗」→ 拍板「默认 AI 音 / 不弹计费确认 / 快捷键和右键菜单，增加每段 ▶」）
-
-**做了什么**：新增 `extension/page-speak.js`，把网页正文变成可连播的「文章」——段落悬浮
-「▶ 朗读」、`Alt+S` 整页连播（设置页可改）、右键「朗读本段 / 朗读全文」；当前段高亮并自动
-滚屏，控制条支持暂停/继续、下一段、1.0/0.75/0.5 变速、停止。默认全程走 moon-well
-`/tts/speak` AI 音（≤1800 字符切句顺序播），失败不回落浏览器机械音；401/积分不足文案在
-控制条上方可见。
-
-**省钱与口径**：用户拍板不做计费二次确认，因此 SW 增文本级 IndexedDB `ttsaudio` 缓存
-（200 段 LRU / 7 天，与服务端临时语音档同寿命）+ `ttsInflight` single-flight；播放前预取
-下一段，同一段重听零网络零积分。首次仍按 moon-well 口径 `floor(字符/50)` 计费、服务端缓存
-命中 1 积分/段。UI 全挂 closed Shadow DOM `#magiclens-read-host`；只装配顶层文档
-（magicbook 阅读器 iframe 交给站点自身朗读）；禁用站零 host 零监听。
-
-**验证**：`node --check extension/*.js` 全过；`check-extension-modules.js` 新增 R75 契约段
-全绿（AI 音链路/注入顺序/右键菜单/缓存/设置项/握手）；集成套件同任务同步 matrix +1
-（ml-read-aloud，19 行）+ `e2e_bridge` +1 + `run.js` 用例（握手→悬浮▶→`/tts/speak`→
-控制条 2/7→变速持久化→停止→Alt+S 再播），`guard.py` 19 行缺口 0；**浏览器全特性
-19/19 PASS**（mock `/tts/speak` 改为可解码静音 WAV 以稳定观察播放条）。
-
-**验收反馈（同日，0.8.37-202611271555）**：用户要求「朗读按钮放段落末尾，就像 magicbook
-那样」。共享浮钮改为 **段末 24px 圆 ▶**：`Range.getClientRects()` 取段落最后一行，贴行尾
-右侧与行垂直居中（末行顶到视口右缘时落到行下右对齐），滚动/自动滚屏跟随段落；播放中同一
-按钮变 ■、请求在途为 ⟳，再点即停（对齐 magicbook R215 段落工具）。仍是一个固定按钮、
-不向宿主插 DOM。E2E 增加「▶ 贴在最后一行行尾」位置断言与「▶→■→再点停止」链路；
-`guard.py` 19 行缺口 0、**浏览器全特性 19/19 PASS**。
-
-**遗留**：真机 AC 10 条待用户（`r75-page-read-aloud/ac/manual-ac.md`）；正式发布
-R66–R75 攒批次待用户确认；PingCode idea 未建待用户令。
 
 ## 2026-11-27（R76：段末工具加「译」——只保留朗读 + 翻译两个按钮）
 
