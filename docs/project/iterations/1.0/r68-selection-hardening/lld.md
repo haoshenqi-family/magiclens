@@ -43,5 +43,5 @@
 ## 5. 未了
 
 - GitHub 拖选站点特例是否立项待拍板（本 LLD §2）。
-- PingCode idea 回写（沿用 magiclens ML- 系列）。
+- 台账条目状态回写（沿用 magiclens R 系列）。
 - wupage 研读报告 P1/P2 项（悬浮球 delta、iciba 防滥用三件套、设置归一化、错误信封）未立项。

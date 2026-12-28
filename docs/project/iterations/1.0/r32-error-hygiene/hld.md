@@ -1,7 +1,7 @@
 # HLD — R32 报错详情不暴露给用户（剩余接入点收尾）
 
 > 状态：设计（草案 v1，2026-10-18，待第二轮讨论）
-> 关联：Ship [MAGICLENS-33 / idea IBnRbOtq](https://haoshenqi.pingcode.com/ship/ideas/IBnRbOtq)（缺陷，关联需求 MAGICLENS-8/R8 单词详解）· PJM 工作项 MAGICLENS-3 · 已交付：moon-well R124 权威层（fba5ca4）、本仓防御层 v0.8.1（b74cea0，已随 v0.8.5/v0.8.10 正式版发布）。
+> 关联：历史外部编号 MAGICLENS-33 / IBnRbOtq（缺陷，关联需求 MAGICLENS-8/R8 单词详解）· 历史工作项 MAGICLENS-3 · 已交付：moon-well R124 权威层（fba5ca4）、本仓防御层 v0.8.1（b74cea0，已随 v0.8.5/v0.8.10 正式版发布）。
 
 ## 1. 背景与现状
 

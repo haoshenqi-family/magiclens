@@ -2,6 +2,24 @@ const MSG = __magicLensRpc.MSG;  // R46：消息类型常量集中（rpc.js）
 
 /* MagicLens 设置页（v0.3）：无需手动配置地址/Token——
  * 点「登录」打开 moon-well 的 Authentik 登录页，成功后由回调页自动捕获令牌。 */
+/* ---------- R87 左侧标签分栏 ----------
+ * 控件仍在同一份 DOM 里，id 与各渲染函数的接线零改动：切换只翻 hidden，
+ * 不重跑登录态/域名列表等挂 storage 的渲染，避免出现两份状态源。 */
+const TABS = ['account', 'translate', 'shortcut', 'entry', 'domains', 'about'];
+function showTab(name) {
+  for (const tab of TABS) {
+    const on = tab === name;
+    const btn = document.getElementById(`tab-${tab}`);
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-selected', String(on));
+    document.getElementById(`panel-${tab}`).hidden = !on;
+  }
+}
+for (const tab of TABS) {
+  document.getElementById(`tab-${tab}`).addEventListener('click', () => showTab(tab));
+}
+showTab('account');
+
 const $loginStatus = document.getElementById('loginStatus');
 const $loginBtn = document.getElementById('loginBtn');
 const $logoutBtn = document.getElementById('logoutBtn');

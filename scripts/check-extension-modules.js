@@ -581,11 +581,14 @@ async function main() {
     '浏览器启动与扩展安装两个激活点都必须挂接');
   assert.ok(bgR80.includes('const today = new Date().toISOString().slice(0, 10)'),
     '每日节流必须按 YYYY-MM-DD 记录');
-  assert.ok(bgR80.includes('if (last && last.day === today)'), '同一天不得重复出网');
+  assert.ok(bgR80.includes('if (last && last.day === today && (!last.result || last.result.current === current))'),
+    '同一天且更新缓存仍属于当前版本时不得重复出网');
   assert.ok(bgR80.includes('FORMAL_RELEASE_RE') && bgR80.includes('isFormalRelease(latest)'),
     'latest tag 必须过滤为纯 X.Y.Z 正式版');
   assert.ok(bgR80.includes('compareVersions(fetched.latest, current) !== 1'),
     '只有 latest 高于当前版本才提醒');
+  assert.ok(bgR80.includes('last.result.current === current'),
+    '同日更新缓存必须校验版本归属，避免升级后继续显示旧提醒');
   assert.ok(bgR80.includes('chrome.notifications.create(UPDATE_NOTIFICATION_ID'),
     '发现新正式版必须发送系统通知');
   assert.ok(bgR80.includes('ML_UPDATE_CHECK'), 'background 必须处理 popup 的更新检查消息');

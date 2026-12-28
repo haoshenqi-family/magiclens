@@ -1,7 +1,7 @@
 # LLD — R59 同步 magicbook 近期功能：悬浮球 SRS 滚动复习轮播 + 回复朗读语速三档
 
 > 状态：**已 merge 本地 develop，待真机验收**（2026-11-08，0.8.22-202611082233 测试版）
-> 关联需求：magiclens R59（PingCode ML-55）；对端 magicbook R285/R289（滚动复习）与 R263（朗读速度三档）。
+> 关联需求：magiclens R59（历史外部编号 ML-55）；对端 magicbook R285/R289（滚动复习）与 R263（朗读速度三档）。
 > 范围裁决（用户 2026-11-08 拍板）：R261 行内 gloss **不做**。
 
 ## 1. 背景与目标
@@ -141,7 +141,7 @@ loading / failed / inFlight / paused / collapsed / 队列空 / **页面不可见
 
 - `manifest.json`：`version` 0.8.21→**0.8.22**，`version_name` `0.8.22-<YYYYMMDDHHmm>`（测试版，不触发发布）。
 - L1 `README.md`：悬浮球行补「SRS 滚动复习轮播」，AI 伴读表补「语速三档」；API 契约速查 +2 端点。
-- 台账 `docs/project/requests/requests.md`（已由占号脚本写入）+ `response.md` 回填；PingCode ML-55 → In progress。
+- 台账 `docs/project/requests/requests.md`（已由占号脚本写入）+ `response.md` 回填；条目行首标 `In progress`。
 
 ## 7. 非目标
 
